@@ -48,7 +48,32 @@ function showList(sensorItems) {
  }
 
 /* 5. LOAD THE DATA (async function, fetch, response.ok, try/catch) */
-
+async function loadData() {
+   try {
+     sensorMessage.textContent = "Loading sensor information...";
+ 
+     const response = await fetch("data.json");
+ 
+     if (!response.ok) {
+       throw new Error("Could not load sensor information (status " + response.status + ").");
+     }
+ 
+     items = await response.json();
+ 
+     if (items.length === 0) {
+       sensorMessage.textContent = "No sensor records are currently available.";
+       showList([]);
+       return;
+     }
+ 
+     sensorMessage.textContent = "";
+     showList(items);
+ 
+   } catch (error) {
+     sensorMessage.textContent = "Could not load sensor information. Please try again.";
+     sensorList.textContent = "";
+   }
+ }
 
 /* 6. FIND (filterItems: trim, lowercase, includes, count, no-match message) */
 
