@@ -38,7 +38,14 @@ function buildSensorRow(sensor) {
  }
 
 /* 4. SHOW THE LIST (empty the list, then add one card per item) */
-
+function showList(sensorItems) {
+   sensorList.textContent = "";
+ 
+   sensorItems.forEach(function(sensor) {
+     const row = buildSensorRow(sensor);
+     sensorList.appendChild(row);
+   });
+ }
 
 /* 5. LOAD THE DATA (async function, fetch, response.ok, try/catch) */
 
