@@ -6,7 +6,8 @@
    ========================================================== */
 
 /* 1. ELEMENTS (all your const lines together; the ids must match your HTML) */
-
+const sensorList = document.querySelector("#sensor-list");
+const sensorMessage = document.querySelector("#sensor-message");
 
 /* 2. STATE (the data lives here; the page is only a picture of it) */
 let items = [];
