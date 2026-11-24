@@ -14,7 +14,28 @@ let items = [];
 
 
 /* 3. BUILD ONE CARD (createElement, textContent, appendChild) */
-
+function buildSensorRow(sensor) {
+   const row = document.createElement("tr");
+ 
+   const idCell = document.createElement("td");
+   idCell.textContent = sensor.sensorId;
+ 
+   const typeCell = document.createElement("td");
+   typeCell.textContent = sensor.type;
+ 
+   const locationCell = document.createElement("td");
+   locationCell.textContent = sensor.location;
+ 
+   const statusCell = document.createElement("td");
+   statusCell.textContent = sensor.status;
+ 
+   row.appendChild(idCell);
+   row.appendChild(typeCell);
+   row.appendChild(locationCell);
+   row.appendChild(statusCell);
+ 
+   return row;
+ }
 
 /* 4. SHOW THE LIST (empty the list, then add one card per item) */
 
