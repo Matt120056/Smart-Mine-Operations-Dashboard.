@@ -8,6 +8,8 @@
 /* 1. ELEMENTS (all your const lines together; the ids must match your HTML) */
 const sensorList = document.querySelector("#sensor-list");
 const sensorMessage = document.querySelector("#sensor-message");
+const searchInput = document.querySelector("#sensor-search");
+const resultCount = document.querySelector("#result-count");
 
 /* 2. STATE (the data lives here; the page is only a picture of it) */
 let items = [];
@@ -76,7 +78,28 @@ async function loadData() {
  }
 
 /* 6. FIND (filterItems: trim, lowercase, includes, count, no-match message) */
-
+function filterItems() {
+   const searchText = searchInput.value.trim().toLowerCase();
+ 
+   const filteredItems = items.filter(function(sensor) {
+     return sensor.sensorId.toLowerCase().includes(searchText) ||
+       sensor.type.toLowerCase().includes(searchText);
+   });
+ 
+   showList(filteredItems);
+ 
+   resultCount.textContent = "Showing " + filteredItems.length +
+     " of " + items.length + " sensors.";
+ 
+   if (filteredItems.length === 0) {
+     sensorMessage.textContent =
+       "No sensors match your search. Try another sensor ID or measurement type.";
+   } else {
+     sensorMessage.textContent = "";
+   }
+ }
+ 
+ searchInput.addEventListener("input", filterItems);
 
 /* 7. ADD (submit event, preventDefault, validate in order, push to items) */
 
