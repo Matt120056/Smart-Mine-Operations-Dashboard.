@@ -143,6 +143,7 @@ function filterItems(searchText) {
   });
 
   renderItems(matches);
+  resultCount.textContent = "Showing " + matches.length + " of " + items.length + " sensors.";
 }
 
 itemSearch.addEventListener("input", function () {
