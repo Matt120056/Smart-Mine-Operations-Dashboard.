@@ -42,15 +42,13 @@
 
       <div class="card">
         <h3>SENSOR LIST</h3>
-        <div class="search-area">
-          <label for="sensor-search">Find a sensor:</label>
-          <input
-            type="search"
-            id="sensor-search"
-            placeholder="Search by sensor ID or type..."
-          >
-          <p id="result-count"></p>
-        </div>
+        <form id="search-form" class="search-area" action="/search" method="get">
+          <label for="item-search">Find a sensor</label>
+          <input type="search" id="item-search" name="q" placeholder="Sensor ID or type, e.g. GAS or Vibration">
+          <button type="submit">Search</button>
+        </form>
+        <p id="result-count" aria-live="polite"></p>
+        <p id="no-results" class="hidden" aria-live="polite"></p>
 
         <p id="list-status" aria-live="polite"></p>
         <ul id="item-list" class="card-list"></ul>
