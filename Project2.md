@@ -75,10 +75,14 @@ X represents the number of matching sensors, and Y represents the total number o
 
 | # | Field | Control type | Rule | Exact message |
 |---|---|---|---|---|
-| 1 | Sensor ID |  | | |
-| 2 | Measurement Type | | | |
-| 3 | Location | | | |
-| 4 | Current Reading | | | |
+| 1 | Sensor ID | Text input (`type="text"`) | Not empty after `trim()` | Enter a sensor ID, for example GAS-011. |
+| 1 | Sensor ID | Text input (`type="text"`) | 10 characters or fewer | Keep the sensor ID to 10 characters or fewer. |
+| 2 | Measurement Type | Dropdown (`select`) | A type must be chosen (not "Choose a type") | Choose what the sensor measures from the Sensor type list. |
+| 3 | Location | Dropdown (`select`) | A zone must be chosen (not "Choose a zone") | Choose the zone where the sensor is installed. |
+| 4 | Current Reading | Text input (`type="text"`, `inputmode="decimal"`) | Not empty after `trim()` | Enter the current reading, for example 72.5. |
+| 4 | Current Reading | Text input (`type="text"`, `inputmode="decimal"`) | Must be a number (`Number()` is not `NaN`) | The reading must be a number, for example 72.5. |
+| 4 | Current Reading | Text input (`type="text"`, `inputmode="decimal"`) | Between 0 and 1000 | The reading must be between 0 and 1000. |
+| 5 | Field Note | Textarea | Not empty after `trim()` | Add a short field note describing where the sensor is and what it watches. |
 
 - **What a good add does (list every change on the page):** Clears the previous form error message.
 
