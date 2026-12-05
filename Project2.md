@@ -673,6 +673,9 @@ The page showed: "Lost contact with the sensor network. Check your connection an
 
 ```text
 (git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/show-items: expect about 12)
+
+(base) ➜  aa1-A00305272 git:(main) ✗ git log v0.1.0..HEAD --oneline | wc -l
+      26
 ```
 
 ---
@@ -682,23 +685,37 @@ The page showed: "Lost contact with the sensor network. Check your connection an
 ### 4.1 My code
 
 ```js
-YOUR ANSWER HERE
+      <div class="card">
+        <h3>SENSOR LIST</h3>
+        <form id="search-form" class="search-area" action="/search" method="get">
+          <label for="item-search">Find a sensor</label>
+          <input type="search" id="item-search" name="q" placeholder="Sensor ID or type, e.g. GAS or Vibration">
+          <button type="submit">Search</button>
+        </form>
+        <p id="result-count" aria-live="polite"></p>
+        <p id="no-results" class="hidden" aria-live="polite"></p>
+
+        <p id="list-status" aria-live="polite"></p>
+        <ul id="item-list" class="card-list"></ul>
+      </div>
 ```
 
 ### 4.2 Console proof
 
 ```text
-(document.querySelector("#result-count").textContent   on load, after one search, after a nonsense search)
+(document.querySelector("#result-count").textContent   on load, after one search, after a nonsense search) 
+on load it showed: 'Showing 10 of 10 sensors.' | After "gas" search: 'Showing 2 of 10 sensors.' | nonsense: 'Showing 0 of 10 sensors.'
 ```
 ```text
-(document.querySelector("#no-results").classList.contains("hidden")   for the same three moments)
+(document.querySelector("#no-results").classList.contains("hidden")   for the same three moments) 
+on load: true | After searching "gas": true | searching "a7c128": false
 ```
 
 ### 4.3 Explain
 
-- **Why does an empty search box show every item?** YOUR ANSWER HERE
-- **Why do I filter the `items` array and not the cards on the page?** YOUR ANSWER HERE
-- **Why is `filterItems` called again inside `loadItems`?** YOUR ANSWER HERE
+- **Why does an empty search box show every item?** An empty search becomes `""` after `trim()`, and an empty string is found inside every string, so `"gas-003".includes("")` is `true`. Every sensor matches, and the count says "Showing 10 of 10 sensors."
+- **Why do I filter the `items` array and not the cards on the page?** The `items` array is the real data, and the cards are only a picture of it. If I hid cards on the page, each new search would have to work on cards that might already be hidden, and the count could be wrong. Filtering the array and redrawing with `renderItems` keeps the page matching the data every time.
+- **Why is `filterItems` called again inside `loadItems`?** When the script first runs, `data.json` hasn't arrived yet, so `items` is empty and the count would say "Showing 0 of 0 sensors." Calling `filterItems(itemSearch.value)` inside `loadItems`, after `items = await response.json()`, draws the list and a true count once the data exists. It also respects anything the visitor already typed while the file was loading.
 
 ```text
 (git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/find-items: expect about 18)
