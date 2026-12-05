@@ -6,50 +6,107 @@
    ========================================================== */
 
 /* 1. ELEMENTS (all your const lines together; the ids must match your HTML) */
-const sensorList = document.querySelector("#sensor-list");
-const sensorMessage = document.querySelector("#sensor-message");
+const itemList = document.querySelector("#item-list");
+const listStatus = document.querySelector("#list-status");
 
 /* 2. STATE (the data lives here; the page is only a picture of it) */
 let items = [];
 
 /* 3. BUILD ONE CARD (createElement, textContent, appendChild) */
-function buildSensorRow(sensor) {
-  const row = document.createElement("tr");
 
-  const idCell = document.createElement("td");
-  idCell.textContent = sensor.sensorId;
+/* Each sensor type is measured in its own unit underground. */
+function getUnit(type) {
+  if (type === "Temperature") {
+    return "°C";
+  } else if (type === "Gas Levels") {
+    return "ppm";
+  } else if (type === "Vibration") {
+    return "mm/s";
+  } else if (type === "Pressure") {
+    return "bar";
+  } else if (type === "Air Quality") {
+    return "AQI";
+  }
+  return "";
+}
 
-  const typeCell = document.createElement("td");
-  typeCell.textContent = sensor.type;
+function buildCard(sensor) {
+  const card = document.createElement("article");
+  card.className = "card sensor-card";
 
-  const locationCell = document.createElement("td");
-  locationCell.textContent = sensor.location;
+  /* Header: sensor tag number and its status light */
+  const header = document.createElement("div");
+  header.className = "sensor-header";
 
-  const statusCell = document.createElement("td");
-  statusCell.textContent = sensor.status;
+  const title = document.createElement("h3");
+  title.textContent = sensor.sensorId;
 
-  row.appendChild(idCell);
-  row.appendChild(typeCell);
-  row.appendChild(locationCell);
-  row.appendChild(statusCell);
+  const status = document.createElement("span");
+  status.className = "tag";
+  status.textContent = sensor.status;
+  if (sensor.status === "Online") {
+    status.classList.add("green");
+  } else if (sensor.status === "Warning") {
+    status.classList.add("orange");
+  } else {
+    status.classList.add("red");
+  }
 
-  return row;
+  header.appendChild(title);
+  header.appendChild(status);
+
+  /* Where it is installed and what it measures */
+  const placement = document.createElement("p");
+  placement.className = "sensor-placement";
+  placement.textContent = sensor.location + " · " + sensor.type;
+
+  /* The live reading, with its unit, or no signal when offline */
+  const reading = document.createElement("p");
+  reading.className = "sensor-reading";
+  if (sensor.status === "Offline") {
+    reading.textContent = "No signal";
+  } else {
+    reading.textContent = sensor.reading + " " + getUnit(sensor.type);
+  }
+
+  /* Maintenance state, in the words the shift crew uses */
+  const maintenance = document.createElement("p");
+  maintenance.className = "sensor-maintenance";
+  if (sensor.needsMaintenance) {
+    maintenance.textContent = "⚠ Maintenance required: flag for next shift";
+    maintenance.classList.add("maintenance-due");
+  } else {
+    maintenance.textContent = "✓ Cleared for operation";
+  }
+
+  /* The field note from the crew */
+  const note = document.createElement("p");
+  note.className = "sensor-note";
+  note.textContent = "Field note: " + sensor.description;
+
+  card.appendChild(header);
+  card.appendChild(placement);
+  card.appendChild(reading);
+  card.appendChild(maintenance);
+  card.appendChild(note);
+
+  return card;
 }
 
 /* 4. SHOW THE LIST (empty the list, then add one card per item) */
-function showList(sensorItems) {
-  sensorList.textContent = "";
-
-  sensorItems.forEach(function(sensor) {
-    const row = buildSensorRow(sensor);
-    sensorList.appendChild(row);
-  });
+function renderItems(list) {
+  itemList.textContent = "";
+  for (const sensor of list) {
+    const li = document.createElement("li");
+    li.appendChild(buildCard(sensor));
+    itemList.appendChild(li);
+  }
 }
 
 /* 5. LOAD THE DATA (async function, fetch, response.ok, try/catch) */
-async function loadData() {
+async function loadItems() {
   try {
-    sensorMessage.textContent = "Loading sensor information...";
+    listStatus.textContent = "Scanning sensor network...";
 
     const response = await fetch("data.json");
 
@@ -60,17 +117,15 @@ async function loadData() {
     items = await response.json();
 
     if (items.length === 0) {
-      sensorMessage.textContent = "No sensor records are currently available.";
-      showList([]);
+      listStatus.textContent = "No sensors are reporting from the mine site right now.";
       return;
     }
 
-    sensorMessage.textContent = "";
-    showList(items);
+    listStatus.textContent = "";
+    renderItems(items);
 
   } catch (error) {
-    sensorMessage.textContent = "Could not load sensor information. Please try again.";
-    sensorList.textContent = "";
+    listStatus.textContent = "Lost contact with the sensor network. Check your connection and try again.";
   }
 }
 
@@ -84,3 +139,4 @@ async function loadData() {
 
 
 /* 9. START (call your load function once, at the bottom) */
+loadItems();
