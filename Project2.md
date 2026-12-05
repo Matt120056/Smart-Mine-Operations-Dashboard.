@@ -49,15 +49,14 @@ v0.1.0
 | Question | My answer |
 |---|---|
 | Which pages show data, and which part of the page | The Sensors page (sensors.html) displays all sensor records loaded from data.json. The Home page (index.html) displays the first three sensor records as a preview. |
-| Fields of each card, in wireframe order | The fields appear in this order:
-
-Sensor ID
+| Fields of each card, in wireframe order | The fields appear in this order: Sensor ID
 
 Measurement Type
 
 Location
 
 Current Reading
+
 
 Maintenance Status |
 | Loading message (exact text) | Loading Sensor Information... |
