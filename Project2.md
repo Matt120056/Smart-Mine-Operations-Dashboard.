@@ -639,33 +639,37 @@ loadItems();
 
 ### 3.3 Live Server or file://
 
-- **The Console message when I opened the core page by double-clicking it (file://):** YOUR ANSWER HERE
+- **The Console message when I opened the core page by double-clicking it (file://):** Access to fetch at 'file:///Users/mattpheaton/aa1-A00305272/dashboard/site/data.json' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: chrome, chrome-extension, chrome-untrusted, data, http, https, isolated-app.
+
+GET file:///Users/mattpheaton/aa1-A00305272/dashboard/site/data.json net::ERR_FAILED
+
+The page showed: "Lost contact with the sensor network. Check your connection and try again."
 
 ### 3.4 Console proof
 
 ```text
-(document.querySelectorAll("#item-list article").length)
+(document.querySelectorAll("#item-list article").length) 10
 ```
 ```text
-(the message I see when the path is wrong, for example "dta.json")
+(the message I see when the path is wrong, for example "dta.json") Lost contact with the sensor network (error 404). Please try again later.
 ```
 ```text
-(the message I see when data.json has a trailing comma)
+(the message I see when data.json has a trailing comma) Lost contact with the sensor network. Check your connection and try again. (the JSON couldn't be read, so catch ran)
 ```
 ```text
-(the message I see when data.json is []  )
+(the message I see when data.json is []  ) No sensors are reporting from the mine site right now.
 ```
 
 ### 3.5 Breakpoint
 
-- **Where I put the breakpoint (file and line):** YOUR ANSWER HERE
-- **One sentence on what I saw in the Scope panel and what it told me:** YOUR ANSWER HERE
+- **Where I put the breakpoint (file and line):** the file would be app.js and the line is right below the other breakpoint at line 100
+- **One sentence on what I saw in the Scope panel and what it told me:** sensor was the TMP-001 object with all its fields, and list was an Array(10), which showed me the data had arrived and the loop runs once for each sensor.
 
 ### 3.6 Explain
 
-- **Why does `fetch()` not reject on a 404, and what do I check instead?** YOUR ANSWER HERE
-- **Why are there two `await` lines (fetch and `.json()`)?** YOUR ANSWER HERE
-- **What did I see on Slow 3G, and why did the page not freeze?** YOUR ANSWER HERE
+- **Why does `fetch()` not reject on a 404, and what do I check instead?** fetch() only rejects when no response comes back at all, because when the network is down or the browser blocks the request (like with file://) that 404 is still a complete response from the server as we learned in class, its just that it carries bad news instead of that good news we like to see
+- **Why are there two `await` lines (fetch and `.json()`)?** The first await fetch("data.json") waits for the response to start arriving, with its status and headers. The body may still be downloading. The second await response.json() waits for the whole body and turns the text into a JavaScript array of sensors. Both steps take time, so both return a Promise that I have to wait for.
+- **What did I see on Slow 3G, and why did the page not freeze?** On Slow 3G, "Scanning sensor network..." stayed on screen for a few seconds before the sensor cards appeared. The page didn't freeze because await only pauses my loadItems function. The browser keeps running everything else, so I could still scroll and click the sidebar while the file downloaded.
 
 ```text
 (git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/show-items: expect about 12)
