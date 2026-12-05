@@ -310,3 +310,49 @@
       background: var(--red-bg);
       color: var(--red-text);
     }
+
+      /* ---------- Search (Milestone 2) ---------- */
+
+  .hidden {
+    display: none;
+  }
+
+  .search-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .search-area label {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--heading);
+  }
+
+  .search-area input {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: 10px 12px;
+    font-size: 16px;
+    border: 1px solid var(--map-border);
+    border-radius: 6px;
+  }
+
+  .search-area button {
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--surface);
+    background: var(--primary);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  #result-count {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--heading);
+  }
