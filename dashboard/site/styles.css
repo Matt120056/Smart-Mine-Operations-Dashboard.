@@ -19,6 +19,9 @@
     --green-text: #16845b;
     --orange-bg: #fff0d4;
     --orange-text: #a96b08;
+    --red-bg: #fde2e2;
+    --red-text: #b42318;
+    --warning-text: #8a5600;
   }
   
   * {
@@ -241,3 +244,69 @@
       margin-right: 5px;
     }
   }
+
+    /*Sensor cards (Milestone 2)*/
+
+    .card-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 15px;
+    }
+  
+    .sensor-card {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      border-left: 4px solid var(--heading);
+    }
+  
+    .sensor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+  
+    .sensor-header h3 {
+      margin: 0;
+    }
+  
+    .sensor-placement {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--heading);
+    }
+  
+    .sensor-reading {
+      margin: 0 0 10px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 26px;
+      font-weight: bold;
+      color: var(--text);
+    }
+  
+    .sensor-maintenance {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--green-text);
+    }
+  
+    .sensor-maintenance.maintenance-due {
+      color: var(--warning-text);
+    }
+  
+    .sensor-note {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+  
+    .tag.red {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
