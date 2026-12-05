@@ -12,7 +12,7 @@
 
 ## Part 0: Set Up and Adapt Your Issues
 
-**Repository link:** https://github.com/Matt120056/Smart-Mine-Operations-Dashboard.
+**Repository link:** https://github.com/Matt120056/Smart-Mine-Operations-Dashboard..git
 
 ```text
 (git log --oneline | wc -l   and   git tag   from step 0.1)
@@ -1125,7 +1125,7 @@ After clearing that flag:         '4 of 12 sensors flagged for maintenance.'
 | # | What I saw | Where I found it (file and line) | Cause | Fix |
 |---|---|---|---|---|
 | 1 | `TypeError: Cannot set properties of null (setting 'textContent')` in the Console | `dashboard/site/home.js`, line 105 | `sensors.html` loaded `home.js` as well as `app.js`. That page has no `#latest-status`, so `latestStatus` was `null`. | Removed the `home.js` script tag from `sensors.html`, so each page loads only its own script. Commit: "Load only app.js on the sensors page so home.js does not run there" |
-| 2 | Pressing Enter in the empty search box reloaded the page | `dashboard/site/app.js`, lines 157–164 (before the fix) | The submit listener was nested inside the input listener, so it didn't exist until after the first keystroke, and a new copy was added on every keystroke. | Moved the submit listener out so it's added once. Commit: "Add the search submit listener once and show the status code on a failed load" |
+
 
 ### 6.5 My Milestone 1 success criteria, re-checked
 
@@ -1146,67 +1146,134 @@ After clearing that flag:         '4 of 12 sensors flagged for maintenance.'
 
 ### 7.1 Checks
 
-- [ ] `#list-status`, `#latest-status`, `#result-count`, `#no-results` and `#tally` have `aria-live="polite"`, and `#form-message` has `role="alert"`
-- [ ] Both pages have a `<noscript>` message, and I saw it with JavaScript turned off
-- [ ] `.hidden`, `.message` and `.done` work, and use colours from `:root`
-- [ ] No red messages in the Console during normal use
-- [ ] No `localStorage`, no cookies, and no data from any address except my own `data.json`
-- [ ] No sideways page scroll at 375px
+- [x] `#list-status`, `#latest-status`, `#result-count`, `#no-results` and `#tally` have `aria-live="polite"`, and `#form-message` has `role="alert"`
+- [x] Both pages have a `<noscript>` message, and I saw it with JavaScript turned off
+- [x] `.hidden`, `.message` and `.done` work, and use colours from `:root`
+- [x] No red messages in the Console during normal use
+- [x] No `localStorage`, no cookies, and no data from any address except my own `data.json`
+- [x] No sideways page scroll at 375px
 
 ### 7.2 Contrast re-check
 
 | Text colour | On | What it is | Ratio | Passes? |
 |---|---|---|---|---|
-| | | Error message on the page | | |
-| | | Error message on a card | | |
-| | | Text of a marked (done) card | | |
-| | | | | |
+| #b42318 | #f2f5f9 | Error message on the page | 6.01 : 1 | Yes |
+| #b42318 | #ffffff | Error message on a card | 6.57 : 1 | Yes |
+| #1f2d3d | #fff0d4 | Text of a marked (flagged) card | 12.44 : 1 | Yes |
+| #8a5600 | #fff0d4 | "Maintenance required" text and Warning tag on a flagged card | 5.47 : 1 | Yes |
+| #11704d | #d9f5e6 | Online tag (was #16845b at 4.05 : 1, fixed in Part 7) | 5.26 : 1 | Yes |
+| #5a6878 | #f2f5f9 | Subtitle text (was #6b7b8c at 3.97 : 1, fixed in Part 7) | 5.21 : 1 | Yes |
+| #5f6f82 | #eef3f9 | Map box text (was #7a8ba0 at 3.12 : 1, fixed in Part 7) | 4.61 : 1 | Yes |
+| #ffffff | #1769aa | Button text | 5.77 : 1 | Yes |
+
 
 ### 7.3 Code scan
 
 ```text
 (the grep commands from step 7.3 of the guide: each one should print nothing)
+ $ grep -n "innerHTML" dashboard/site/*.js
+$ grep -nE "[^=!]==[^=]" dashboard/site/*.js
+$ grep -n "var " dashboard/site/*.js
+$ grep -n "alert(" dashboard/site/*.js
+$ grep -n "console.log" dashboard/site/*.js
+$ grep -n "onclick" dashboard/site/*.html
+$ grep -n "localStorage\|document.cookie" dashboard/site/*.js
+$ grep -n "important\|style=" dashboard/site/*.css dashboard/site/*.html
+(every command printed nothing)
 ```
 
 ### 7.4 Validators and screenshots
 
 - **Home page (HTML):** screenshot `screenshots/m2/home-validation.png`
 - **Core page (HTML):** screenshot `screenshots/m2/core-validation.png`
-- **What the W3C CSS Validator said (and whether any warning matters):** YOUR ANSWER HERE
+- **What the W3C CSS Validator said (and whether any warning matters):** No errors. The only warnings were about `var()` custom properties, which the validator can't check. They don't matter, because every modern browser supports custom properties and I checked every colour pair in Chrome with a contrast checker.
 
 > Embed your screenshots: `screenshots/m2/home-1280.png`, `screenshots/m2/core-375.png`, `screenshots/m2/core-1280.png`, and `screenshots/m2/core-error-375.png` (a form error on show).
 
-YOUR ANSWER HERE
+**Home page at 1280px**
+![Home page at 1280px](screenshots/m2/home-1280.png)
 
+**Sensors page at 375px**
+![Sensors page at 375px](screenshots/m2/core-375.png)
+
+**Sensors page at 1280px**
+![Sensors page at 1280px](screenshots/m2/core-1280.png)
+
+**Form error at 375px**
+![Sensors page at 375px showing a form error message](screenshots/m2/core-error-375.png)
 ---
 
 ## Part 8: Git and GitHub
 
-**Repository:** https://github.com/...
-**Issue #3 (closed):** https://github.com/...
-**Issue #4 (closed):** https://github.com/...
-**Issue #5 (closed):** https://github.com/...
-**Merged Pull Request, Show:** https://github.com/...
-**Merged Pull Request, Find:** https://github.com/...
-**Merged Pull Request, Add:** https://github.com/...
-**Merged Pull Request, Polish:** https://github.com/...
-**Three open issues for the server milestone:** https://github.com/... , https://github.com/... , https://github.com/...
-**Release v0.2.0:** https://github.com/...
+**Repository:** https://github.com/Matt120056/Smart-Mine-Operations-Dashboard..git
+**Issue #3 (closed):** https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./issues/3
+**Issue #4 (closed):** https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./issues/4
+**Issue #5 (closed):** https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./issues/5
+**Merged Pull Request, Show:** https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./pull/8
+**Merged Pull Request, Find:** https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./pull/9
+**Merged Pull Request, Add:** https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./pull/10
+**Merged Pull Request, Polish:** https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./pull/11
+**Three open issues for the server milestone:** https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./issues/12 | https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./issues/13 | https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./issues/14
+**Release v0.2.0:** https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./releases/tag/v0.2.0
 
 ```text
 (git log v0.1.0..HEAD --oneline | wc -l)
+(base) ➜  aa1-A00305272 git:(feature/polish) ✗ git log v0.1.0..HEAD --oneline | wc -l
+      43
 ```
 ```text
 (git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l)
+(base) ➜  aa1-A00305272 git:(feature/polish) ✗ git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l
+       3
 ```
 ```text
 (git tag)
+
+V1.0.0
+v0.1.0
 ```
 ```text
 (git branch -a)
+* feature/polish
+  main
+  master
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/feature/add-items
+  remotes/origin/feature/css-page
+  remotes/origin/feature/find-items
+  remotes/origin/feature/html-page
+  remotes/origin/feature/polish
+  remotes/origin/feature/show-items
+  remotes/origin/main
+  remotes/origin/master
 ```
 ```text
 (git log --oneline --graph --all | head -25)
+* 5758d2a Add the missing sensor registration form and tally line to the sensors page
+* 81d5f19 Darken muted, label, green and orange text tokens to pass 4.5:1 contrast
+* b48eb62 Record test results, break-it table and success check
+* a8e0992 Record test results, break-it table and success check
+*   fdb99c1 Merge pull request #10 from Matt120056/feature/add-items
+|\  
+| *   e7bd531 Merge branch 'main' into feature/add-items
+| |\  
+| |/  
+|/|   
+* |   b351691 Merge pull request #9 from Matt120056/feature/find-items
+|\ \  
+| * | 86f7f97 Record Find feature proof in the notebook
+| * | 0901495 Add the search submit listener once and show the status code on a failed load
+| * | 2d47aea Show a true count line after every search
+| * | a2f1285 Filter sensors by ID and type as the visitor types
+| * | 06cfa5b Add search form, count line and no-match message to the core page
+| * | 3dce5ea Record commit count after merging the Show feature
+|/ /  
+| * 96c69a0 Record Add feature proof in the notebook
+| * bb47a60 Add maintenance flag button and live tally line
+| * 93eeae9 Add a valid sensor to the list and reset the form
+| * 8e0ec16 Refuse bad sensor input with exact messages and focus on the bad field
+|/  
+*   592c149 Merge pull request #8 from Matt120056/feature/show-items
 ```
 
 ---
@@ -1215,26 +1282,34 @@ YOUR ANSWER HERE
 
 > Two to four sentences each, about your own project.
 
-1. **Async:** YOUR ANSWER HERE
-2. **Data and page:** YOUR ANSWER HERE
-3. **Validation:** YOUR ANSWER HERE
-4. **The hardest bug:** YOUR ANSWER HERE
-5. **Plan against result:** YOUR ANSWER HERE
-6. **Next milestone (what changes when `data.json` becomes a server address):** YOUR ANSWER HERE
-7. **Tools (including any AI tool, and what I did myself):** YOUR ANSWER HERE
+1. **Async:** Before the data arrived, my sensors page showed "Scanning sensor network..." in the status line, with an empty list underneath, and on Slow 3G that message stayed up for a few seconds. "Non-blocking" means `await fetch("data.json")` only pauses my `loadItems` function, so I could still scroll, use the sidebar and type in the search box while the file downloaded.
+
+2. **Data and page:** I filtered the `items` array and redrew the list with `renderItems`, because the array is the real data and the cards are only a picture of it. If I had hidden cards instead, a newly added sensor or a maintenance flag could have been lost or shown wrongly at the next search, and my "Showing X of 10 sensors." count could have stopped telling the truth.
+
+3. **Validation:** At first I planned to check the reading with `Number.isInteger()`, as in the guide, and forgot that real sensor readings like 72.5 are decimals, so I changed the rule to "is a number from 0 to 1000". Checking only in the browser isn't enough, because someone could skip my page completely, for example by sending a request straight to the server or editing my JavaScript in DevTools, so the server will have to check the same rules again.
+
+4. **The hardest bug:** On the home page I got `TypeError: Cannot set properties of null (setting 'textContent')` at home.js line 105, and clicking the `home.js:105` link in the Console showed that `latestStatus` was `null`. Checking the HTML in the Elements panel showed that sensors.html was loading home.js as well as app.js, so home.js was running on a page without `#latest-status`, and removing that script tag fixed it.
+
+5. **Plan against result:** My Add spec changed in two places: the reading rule became "is a number" instead of "is a whole number", because my data uses decimals, and my mark class became `.flagged` instead of `.done`, because a strike-through would make a sensor needing maintenance look finished. I also rewrote my loading, error and empty messages in mining language ("Scanning sensor network...", "Lost contact with the sensor network..."), so the spec had to be updated to match the code letter for letter.
+
+6. **Next milestone:** The `fetch("data.json")` line will change to a server address, and adding a sensor or flagging maintenance will need to send `POST` or `PUT` requests, so the changes are saved and survive a reload. `buildCard`, `renderItems`, `filterItems`, my `response.ok` check and my form checks can stay as they are, because records from the server will have the same shape as the ones in data.json.
+
+7. **Tools:** If you used any AI tool, say how, and what you did yourself.
+ I used Claude (an AI assistant), it helped me fix my Git history after I had a mess up when commiting and had to figure out how to fix it. and I used it for help when it came to keeping track of what I was doing.
+
 
 ### Self-assessment
 
 | Area | Points | My score | One line of justification |
 |---|---|---|---|
-| Behaviour plan and data file | 10 | | |
-| Show: fetch and render | 20 | | |
-| Find: live filter | 15 | | |
-| Add: validated form, mark and tally | 20 | | |
-| Testing and debugging | 10 | | |
-| Quality and accessibility | 5 | | |
-| Git and GitHub | 15 | | |
-| Reflection and completeness | 5 | | |
+| Behaviour plan and data file | 10 | 8 | data.json has 10 believable sensors with a tricky and a long item, but my Part 2 commits went to main without a branch, and I adjusted my Add spec late. |
+| Show: fetch and render | 20 | 18 | Both pages load from data.json with loading, error (with status code) and empty states, and all text goes in with textContent; the status-code bug needed a fix commit. |
+| Find: live filter | 15 | 14 | Filters by ID and type, ignores capitals and spaces, the count is always true, and Enter doesn't reload; the nested listener bug was found and fixed. |
+| Add: validated form, mark and tally | 20 | 15 | Validation, the good add, the mark and the tally all work, but the form was missing from the page until Part 7, and I relied heavily on AI for this code. |
+| Testing and debugging | 10 | 8 | Full test plan, four break-it tests, a breakpoint, and real bugs with file and line; some tests had to be re-run after the late form fix. |
+| Quality and accessibility | 5 | 5 | aria-live and role="alert" on every message, noscript on both pages, every colour pair at 4.5:1 or better after fixes, clean code scan, and validated HTML. |
+| Git and GitHub | 15 | 12 | Four merged PRs closing #3–#5, three open issues and a v0.2.0 release, but early commits went to main and my history needed repairing.  |
+| Reflection and completeness | 5 | 4 | Every notebook section is filled in and honest about problems and tool use. |
 
 ## Bonus (optional)
 
