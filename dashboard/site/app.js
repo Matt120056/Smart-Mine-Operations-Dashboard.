@@ -8,6 +8,10 @@
 /* 1. ELEMENTS (all your const lines together; the ids must match your HTML) */
 const itemList = document.querySelector("#item-list");
 const listStatus = document.querySelector("#list-status");
+const searchForm = document.querySelector("#search-form");
+const itemSearch = document.querySelector("#item-search");
+const resultCount = document.querySelector("#result-count");
+const noResults = document.querySelector("#no-results");
 
 /* 2. STATE (the data lives here; the page is only a picture of it) */
 let items = [];
@@ -122,7 +126,7 @@ async function loadItems() {
     }
 
     listStatus.textContent = "";
-    renderItems(items);
+    filterItems(itemSearch.value);
 
   } catch (error) {
     listStatus.textContent = "Lost contact with the sensor network. Check your connection and try again.";
@@ -130,7 +134,20 @@ async function loadItems() {
 }
 
 /* 6. FIND (filterItems: trim, lowercase, includes, count, no-match message) */
+function filterItems(searchText) {
+  const query = searchText.trim().toLowerCase();
 
+  const matches = items.filter(function (sensor) {
+    return sensor.sensorId.toLowerCase().includes(query) ||
+      sensor.type.toLowerCase().includes(query);
+  });
+
+  renderItems(matches);
+}
+
+itemSearch.addEventListener("input", function () {
+  filterItems(itemSearch.value);
+});
 
 /* 7. ADD (submit event, preventDefault, validate in order, push to items) */
 
