@@ -39,9 +39,7 @@ v0.1.0
 | #4 | Search sensors by name and category | Find | 2. A supervisor can find a specific sensor by its ID or type in under 10 seconds. |
 | #5 | New sensor records using validated form | Add | 3. A technician can register a new sensor or flag one for maintenance in under one minute, and the change is kept. |
 
-**Did any of my Milestone 1 Must-haves need a server (log in, save forever, send email)? What did I do with it?** as of right now none were needed
-
-None of my three Must-haves needed a server, since showing, searching and adding sensors can all be done in the browser. The only part that would need one is keeping new sensors and maintenance flags after a reload, so I left that for the server milestone and made it one of my three open issues.
+**Did any of my Milestone 1 Must-haves need a server (log in, save forever, send email)? What did I do with it?** as of right now none were needed | None of my three Must-haves needed a server, since showing, searching and adding sensors can all be done in the browser. The only part that would need one is keeping new sensors and maintenance flags after a reload, so I left that for the server milestone and made it one of my three open issues.
 ---
 
 ## Part 1: Plan the Behaviour
