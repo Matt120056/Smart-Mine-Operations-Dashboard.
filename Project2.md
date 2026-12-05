@@ -1070,6 +1070,8 @@ After clearing that flag:         '4 of 12 sensors flagged for maintenance.'
 
 ```text
 (git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/add-items: expect about 26)
+(base) ➜  aa1-A00305272 git:(feature/add-items) ✗ git log v0.1.0..HEAD --oneline | wc -l 
+      30
 ```
 
 ---
@@ -1082,36 +1084,39 @@ After clearing that flag:         '4 of 12 sensors flagged for maintenance.'
 
 | ID | Pass or fail | If fail: what was wrong, and the commit that fixed it |
 |---|---|---|
-| S1 | | |
-| S2 | | |
-| S3 | | |
-| S4 | | |
-| S5 | | |
-| F1 | | |
-| F2 | | |
-| F3 | | |
-| F4 | | |
-| F5 | | |
-| A1 | | |
-| A2 | | |
-| A3 | | |
-| A4 | | |
-| A5 | | |
+| S1 | Pass | |
+| S2 | Pass | |
+| S3 | Fail, then Pass | A wrong path showed the generic message with no status code, because `throw` jumped to `catch`. Fixed in "Add the search submit listener once and show the status code on a failed load" |
+| S4 | Pass | |
+| S5 | Pass | |
+| F1 | Pass | |
+| F2 | Pass | |
+| F3 | Pass | |
+| F4 | Pass | |
+| F5 | Fail, then Pass | Pressing Enter before typing reloaded the page, because the submit listener was nested inside the input listener. Fixed in "Add the search submit listener once and show the status code on a failed load" |
+| A1 | Pass | |
+| A2 | Pass | |
+| A3 | Pass | |
+| A4 | Pass | |
+| A5 | Pass | |
 
 ### 6.2 Break it on purpose
 
 | Break | What I predicted | Exact Console message (or what I saw) | Cause | Fix |
 |---|---|---|---|---|
-| (a) Wrong id in a `querySelector` | | | | |
-| (b) No `await` before `response.json()` | | | | |
-| (c) No `event.preventDefault()` in the submit handler | | | | |
-| (d) No `return` after a refusal message | | | | |
+| (a) Wrong id in a `querySelector` | A red error saying something is null, and the search box would stop working | `Uncaught TypeError: Cannot read properties of null (reading 'addEventListener')` at app.js:186. The cards loaded but typing in the search did nothing. | I changed `"#item-search"` to `"#item-serch"` on line 12. No element has that id, so `querySelector` returned `null`, and line 186 tried to call `addEventListener` on `null`. | Make the id match the HTML exactly: `"#item-search"` |
+| (b) No `await` before `response.json()` | A red error about `items`, or the cards not showing | No red error in the Console. The page showed "Lost contact with the sensor network. Check your connection and try again." | Without `await`, `items` held a Promise, not an array. The `for...of` loop in `setNextId` threw "items is not iterable", but my `catch` block caught it and showed the friendly message, so the real error was hidden. | Put `await` back so `items` is the real array. Lesson: `catch` can hide bugs, so a breakpoint is needed to see them. |
+| (c) No `event.preventDefault()` in the submit handler | The page would reload when I clicked Register sensor | The page reloaded and the address bar changed to `sensors.html?sensorId=GAS-011&type=Gas+Levels&location=Zone+B&reading=12.5&description=...`. The new card and any form message disappeared, and the Console was cleared. | The browser did its default form action: sending the fields as a GET request and loading a new page, so my JavaScript changes were lost. | Put `event.preventDefault();` back as the first line of the submit handler. |
+| (d) No `return` after a refusal message | Two messages might show, or the form would still add the sensor | With Sensor ID empty and every other field valid, no message stayed on screen, and a card with a blank sensor ID was added to the list. | I removed the `return;` after the empty Sensor ID check (line 225). The function kept running past the failed check, every later check passed, and the good-add code cleared the message and pushed the bad sensor. | Put `return;` back after each refusal so the function stops at the first problem. |
+
 
 ### 6.3 Two requests compared
 
-- **The `data.json` row, status and size, when the file is there:** YOUR ANSWER HERE
-- **The same row when the file is renamed:** YOUR ANSWER HERE
-- **What changed in the response, and why my code had to check `response.ok`:** YOUR ANSWER HERE
+- **The `data.json` row, status and size, when the file is there:** Status **200 OK**, method GET, type json, size **3.1 kB** transferred (2.9 kB file plus headers), time **6 ms** (with "Disable cache" ticked).
+- **The same row when the file is renamed:** Status **404 Not Found**, size **0.2 kB** (only Live Server's short "Cannot GET /dashboard/site/data.json" page), time **4 ms**. The page showed "Lost contact with the sensor network (error 404). Please try again later."
+- **What changed in the response, and why my code had to check `response.ok`:** The status changed from 200 to 404, and the body changed from my sensor JSON to a short error page. `fetch()` still resolved, because the server did send a response, so without checking `response.ok` my code would have tried to read the error page as JSON. Checking `response.ok` lets me notice the 404 and show a message with the status code.
+
+
 
 ### 6.4 Bug log
 
@@ -1119,22 +1124,22 @@ After clearing that flag:         '4 of 12 sensors flagged for maintenance.'
 
 | # | What I saw | Where I found it (file and line) | Cause | Fix |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | `TypeError: Cannot set properties of null (setting 'textContent')` in the Console | `dashboard/site/home.js`, line 105 | `sensors.html` loaded `home.js` as well as `app.js`. That page has no `#latest-status`, so `latestStatus` was `null`. | Removed the `home.js` script tag from `sensors.html`, so each page loads only its own script. Commit: "Load only app.js on the sensors page so home.js does not run there" |
+| 2 | Pressing Enter in the empty search box reloaded the page | `dashboard/site/app.js`, lines 157–164 (before the fix) | The submit listener was nested inside the input listener, so it didn't exist until after the first keystroke, and a new copy was added on every keystroke. | Moved the submit listener out so it's added once. Commit: "Add the search submit listener once and show the status code on a failed load" |
 
 ### 6.5 My Milestone 1 success criteria, re-checked
 
 | Success criterion (copy from Milestone 1) | Met? | Evidence (a number, a time, a Console line) |
 |---|---|---|
-| 1. | | |
-| 2. | | |
-| 3. | | |
+| 1. An operator can see the status of every sensor on one page within 3 seconds of opening it. | Yes | All 10 sensors load as cards with their status tags. `document.querySelectorAll("#item-list article").length` returns `10`. In the Network panel, data.json loaded in 6 ms and the page finished in under 1 second. |
+| 2. A supervisor can find a specific sensor by its ID or type in under 10 seconds. | Yes | Typing "gas" filtered the list to 2 sensors instantly, and the count line read "Showing 2 of 10 sensors." I timed finding GAS-008 from a fresh page load at about 4 seconds. |
+| 3. A technician can register a new sensor or flag one for maintenance in under one minute, and the change is kept. | Partly | Registering GAS-011 took me 38 seconds, and flagging a sensor takes one click (the tally went from "4 of 10" to "5 of 10 sensors flagged for maintenance."). **Not yet kept:** after a reload the new sensor and the flag are gone, because nothing is saved without a server. That's planned for the server milestone. |
 
 ### 6.6 Screen sizes
 
-- **375px (no sideways page scroll, text and buttons readable):** YOUR ANSWER HERE
-- **800px:** YOUR ANSWER HERE
-- **1280px:** YOUR ANSWER HERE
-
+- **375px (no sideways page scroll, text and buttons readable):** Both pages pass. The sensor cards stack in one column, and the long VIB-009 field note wraps inside its card. The sidebar links move above the content, and the search box, form fields and buttons fill the width and are easy to tap. There's no sideways scroll.
+- **800px:** The sidebar sits on the left. The sensor list shows 2 columns of cards, and the home page summary cards sit in a row. The form stays readable.
+- **1280px:** The sensor list shows 3–4 columns of cards. The form stays at its 480px maximum width, so the lines aren't too long, and the home page's "Recent alerts" shows the first three sensors.
 ---
 
 ## Part 7: Polish
