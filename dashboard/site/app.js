@@ -115,7 +115,8 @@ async function loadItems() {
     const response = await fetch("data.json");
 
     if (!response.ok) {
-      throw new Error("Could not load sensor information (status " + response.status + ").");
+      listStatus.textContent = "Lost contact with the sensor network (error " + response.status + "). Please try again later.";
+      return;
     }
 
     items = await response.json();
@@ -144,9 +145,22 @@ function filterItems(searchText) {
 
   renderItems(matches);
   resultCount.textContent = "Showing " + matches.length + " of " + items.length + " sensors.";
+
+  if (matches.length === 0) {
+    noResults.textContent = "No sensors match your search. Try a sensor ID like GAS-003 or a type like Vibration.";
+    noResults.classList.remove("hidden");
+  } else {
+    noResults.textContent = "";
+    noResults.classList.add("hidden");
+  }
 }
 
 itemSearch.addEventListener("input", function () {
+  filterItems(itemSearch.value);
+});
+
+searchForm.addEventListener("submit", function (event) {
+  event.preventDefault();
   filterItems(itemSearch.value);
 });
 
