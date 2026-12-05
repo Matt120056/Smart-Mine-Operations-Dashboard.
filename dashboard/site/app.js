@@ -18,7 +18,7 @@ const sensorIdInput = document.querySelector("#sensor-id");
 const sensorTypeInput = document.querySelector("#sensor-type");
 const sensorLocationInput = document.querySelector("#sensor-location");
 const sensorReadingInput = document.querySelector("#sensor-reading");
-const sensorNoteInput = document.querySelector("#sensor-note");
+const sensorNoteInput = document.querySelector("#sensor-note"); 
 const formMessage = document.querySelector("#form-message");
 
 /* 2. STATE (the data lives here; the page is only a picture of it) */
