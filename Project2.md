@@ -1084,21 +1084,21 @@ After clearing that flag:         '4 of 12 sensors flagged for maintenance.'
 
 | ID | Pass or fail | If fail: what was wrong, and the commit that fixed it |
 |---|---|---|
-| S1 | Pass | All 10 sensor cards load from data.json |
-| S2 | Pass | TMP-010's Nana's "famous" … & text shows as plain text |
-| S3 | Fail, then Pass | A wrong path showed the generic message with no status code, because `throw` sent it to `catch`. Fixed in "Add the search submit listener once and show the status code on a failed load" |
-| S4 | Pass | `[]` shows "No sensors are reporting from the mine site right now." |
-| S5 | Pass | file:// shows the could-not-load message |
-| F1 | Pass | Empty search shows "Showing 10 of 10 sensors." |
-| F2 | Pass | "gas" shows 2 cards |
-| F3 | Pass | "  VIBRATION  " shows 2 cards |
-| F4 | Pass | "zzz" shows the no-match message and 0 of 10 |
-| F5 | Fail, then Pass | Enter before typing reloaded the page, because the submit listener was nested inside the input listener. Fixed in "Add the search submit listener once and show the status code on a failed load" |
-| A1 | Pass | Empty form: "Enter a sensor ID, for example GAS-011." and the cursor goes to Sensor ID |
-| A2 | Pass | Reading "abc": "The reading must be a number, for example 72.5." |
-| A3 | Pass | Reading of spaces: "Enter the current reading, for example 72.5." |
-| A4 | Pass | Reading 2000: "The reading must be between 0 and 1000." |
-| A5 | Pass | A good add shows a new card, clears the form and updates the count and tally |
+| S1 | Pass | |
+| S2 | Pass | |
+| S3 | Fail, then Pass | A wrong path showed the generic message with no status code, because `throw` jumped to `catch`. Fixed in "Add the search submit listener once and show the status code on a failed load" |
+| S4 | Pass | |
+| S5 | Pass | |
+| F1 | Pass | |
+| F2 | Pass | |
+| F3 | Pass | |
+| F4 | Pass | |
+| F5 | Fail, then Pass | Pressing Enter before typing reloaded the page, because the submit listener was nested inside the input listener. Fixed in "Add the search submit listener once and show the status code on a failed load" |
+| A1 | Pass | |
+| A2 | Pass | |
+| A3 | Pass | |
+| A4 | Pass | |
+| A5 | Pass | |
 
 ### 6.2 Break it on purpose
 
