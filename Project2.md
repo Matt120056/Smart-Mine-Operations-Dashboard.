@@ -673,6 +673,9 @@ The page showed: "Lost contact with the sensor network. Check your connection an
 
 ```text
 (git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/show-items: expect about 12)
+
+(base) ➜  aa1-A00305272 git:(main) ✗ git log v0.1.0..HEAD --oneline | wc -l
+      26
 ```
 
 ---
