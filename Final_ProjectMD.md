@@ -18,22 +18,34 @@
 
 ```text
 (git status   and   git tag   and   git log v0.2.0..HEAD --oneline | wc -l   before you start: expect a clean tree, v0.1.0 and v0.2.0, and 0)
+Already up to date.
+v0.2.0
+
+(base) ➜  aa1-A00305272 git:(main) git log v0.2.0..HEAD --oneline | wc -l
+       7
 ```
 
 ### 0.2 My tools
 
 ```text
 (node -v   and   npm -v   and   curl --version | head -1)
+(base) ➜  aa1-A00305272 git:(main) node -v
+v22.17.0
+
+(base) ➜  aa1-A00305272 git:(main) npm -v
+11.14.1
+
+curl 8.7.1 (arm64-apple-darwin20.0.0) libcurl/8.7.1 OpenSSL/3.6.1 zlib/1.2.13 libssh2/1.11.0 nghttp2/1.57.0
 ```
 
-- **Render account created and connected to GitHub:** YOUR ANSWER HERE
-- **How I will send test requests (curl, curl.exe or Postman):** YOUR ANSWER HERE
+- **Render account created and connected to GitHub:** Yes indeed
+- **How I will send test requests (curl, curl.exe or Postman):** curl
 
 ### 0.3 My database platform
 
-- **Platform I chose for development (local PostgreSQL, or the name of a hosted service):** YOUR ANSWER HERE
-- **How I will run SQL (psql, a GUI such as pgAdmin, or the provider's SQL editor):** YOUR ANSWER HERE
-- **Why I chose it (one sentence):** YOUR ANSWER HERE
+- **Platform I chose for development (local PostgreSQL, or the name of a hosted service):** Local PostgreSQL
+- **How I will run SQL (psql, a GUI such as pgAdmin, or the provider's SQL editor):** I will take option 3 for $500
+- **Why I chose it (one sentence):** Free and pretty easy to setup
 
 ### 0.4 My five issues
 
