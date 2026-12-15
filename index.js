@@ -158,12 +158,28 @@ app.post("/sensors", async function (req, res) {
 
 
 // DELETE: Remove a sensor (temporarily in-memory)
-app.delete("/sensors/:id", function (req, res) {
-  res.status(501).json({
-    message: "Database delete is not connected yet."
-  });
-});
+app.delete("/sensors/:id", async function (req, res) {
+  const id = Number(req.params.id);
 
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(204).send();
+  }
+
+  try {
+    await db.query(
+      "DELETE FROM sensors WHERE id = $1",
+      [id]
+    );
+
+    res.status(204).send();
+  } catch (error) {
+    console.error("Could not remove sensor:", error.message);
+
+    res.status(500).json({
+      message: "Could not remove sensor. Please try again."
+    });
+  }
+});
 
 /* 6. START (the port comes from the environment, with a fallback) */
 
