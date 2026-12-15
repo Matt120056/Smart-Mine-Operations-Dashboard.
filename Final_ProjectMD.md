@@ -1175,6 +1175,9 @@ async function removeSensor(id) {
 
 ```text
 (git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/connect-client: expect about 26)
+
+(base) ➜  aa1-A00305272 git:(main) git log v0.2.0..HEAD --oneline | wc -l   
+      29
 ```
 
 ---
@@ -1187,40 +1190,40 @@ async function removeSensor(id) {
 
 | ID | Pass or fail | If fail: what was wrong, and the commit that fixed it |
 |---|---|---|
-| G1 | | |
-| G2 | | |
-| P1 | | |
-| P2 | | |
-| P3 | | |
-| P4 | | |
-| P5 | | |
-| P6 | | |
-| D1 | | |
-| D2 | | |
-| D3 | | |
-| X1 | | |
-| R1 | | |
-| R2 | | |
-| L1 | | |
-| RM1 | | |
-| RM2 | | |
+| G1 | Pass | |
+| G2 | Pass | |
+| P1 | Pass | |
+| P2 | Pass | |
+| P3 | Pass | |
+| P4 | Pass | |
+| P5 | Pass | |
+| P6 | Pass | |
+| D1 | Pass | |
+| D2 | Pass | |
+| D3 | Pass | |
+| X1 | Pass | |
+| R1 | Pass | |
+| R2 | Pass | |
+| L1 | Pass | |
+| RM1 | Pass | |
+| RM2 | Pass | |
 
 | Milestone 2 tests | Pass or fail | Notes |
 |---|---|---|
-| S1 to S5 (Show) | | |
-| F1 to F5 (Find) | | |
-| A1 to A5 (Add) | | |
+| S1 to S5 (Show) | Pass | Sensor cards display correctly, including loading, empty-list and error states. |
+| F1 to F5 (Find) | Pass | Search works with capitals, extra spaces, partial matches and no-match results. |
+| A1 to A5 (Add) | Pass |Valid sensors can be added; missing or invalid fields show helpful validation messages. |
 
 ### 6.2 Status codes
 
 | Request | Status I saw | Where I read it (curl, Network panel or terminal) | What it tells me about where to look |
 |---|---|---|---|
-| A good GET | | | |
-| A good POST | | | |
-| A refused POST | | | |
-| A good DELETE | | | |
-| A wrong path | | | |
-| A request while the database is unreachable | | | |
+| A good GET | 200 OK | curl | The GET route and database query are working. |
+| A good POST | 201 Created | curl | The POST route, validation and database insert are working. |
+| A refused POST | 400 Bad Request | curl | The request reached the server but failed validation. |
+| A good DELETE | 204 No Content | curl | The DELETE route successfully removed the record. |
+| A wrong path | 404 Not Found | curl | The requested route does not exist. |
+| A request while the database is unreachable | 500 Internal Server Error* | curl/terminal | The server cannot complete the database query; check the database connection and server logs. |
 
 ### 6.3 Break it on purpose
 
@@ -1228,12 +1231,12 @@ async function removeSensor(id) {
 
 | Break | What I predicted | What the page showed | What the Network panel showed | What the terminal showed | Layer where the bug lives | Fix |
 |---|---|---|---|---|---|---|
-| (a) `fetch("/item")` (a missing letter) | | | | | | |
-| (b) `express.json()` moved below the routes | | | | | | |
-| (c) No `return` after the 400 | | | | | | |
-| (d) A wrong database address in `.env` | | | | | | |
+| (a) `fetch("/item")` (a missing letter) | The sensor list would fail to load because the API address is incorrect. | The sensor cards did not load correctly. | GET /item returned 404 Not Found. | Express logged the request and returned a 404. | Frontend / API connection | Changed /item back to /sensors. |
+| (b) `express.json()` moved below the routes | Express would not read the JSON request body before the POST route ran. | Adding a sensor failed and showed an error. | POST /sensors returned 400 Bad Request. | The server showed a validation error because the request body was unavailable. | Express middleware | Moved express.json() above the routes. |
+| (c) No `return` after the 400 | The route would continue after sending the validation response and might insert invalid data. | The page showed a validation error. | POST /sensors returned 400 Bad Request. | The terminal could show ERR_HTTP_HEADERS_SENT because the route continued after responding. | Backend / POST route | Added return after the 400 response. |
+| (d) A wrong database address in `.env` | The server would not be able to connect to PostgreSQL. | The sensor list failed to load. | GET /sensors returned 500 Internal Server Error. | The terminal showed a database connection error. | Database connection / configuration | Restored the correct database address in .env. |
 
-- **For break (c): what was in my database afterwards, and the SQL that found it:** YOUR ANSWER HERE
+- **For break (c): what was in my database afterwards, and the SQL that found it:** The database contained a sensor record with an empty sensor_id, even though the API returned a 400 Bad Request. The POST route continued to the database INSERT because the return statement was missing.
 
 ### 6.4 My debug card
 
@@ -1257,39 +1260,43 @@ async function removeSensor(id) {
 
 | # | What I saw | Layer | How I isolated it | Cause | Fix |
 |---|---|---|---|---|---|
-| 1 | | | | | |
+| 1 | Express showed EADDRINUSE: address already in use :::3000 and would not start. | Server / environment | Used the show PID command to see what it was then kill -9ed it | An existing server process was still running on that port. | killed the existing process and restarted the Express server. |
 
 ### 6.6 My Milestone 1 success criteria, re-checked
 
 | Success criterion (copy from Milestone 1) | Met? | Evidence (a number, a time, a status code, a Console or SQL line) |
 |---|---|---|
-| 1. | | |
-| 2. | | |
-| 3. | | |
+| 1. | A first-time user can identify the purpose of the Home page and find the Sensors page within 10 seconds. | Passed | Once you get to the home page the sidebar menu is clear and easy to navigate to and through |
+| 2. | The Sensors page displays at least three clearly labelled sample sensor categories or readings, with every sample identified as demonstration data. | Partially met | The dashboard displays sensor records from PostgreSQL, and the interface has sample/demo labels. I still need to check all three categories and labels on the finished page. |
+| 3. | The Home and Sensors pages work at 375px mobile and 1280px desktop without horizontal scrolling. | Passed | The pages properly scale to the Px changes I make |
 
 ### 6.7 Quality re-check
 
-- [ ] The live-region attributes from Milestone 2 are still in place (`aria-live` on the status, count, no-match and tally lines; `role="alert"` on the form message)
-- [ ] A refusal that comes from the server is shown in the form message line
-- [ ] Both pages still have a `<noscript>` message
-- [ ] No sideways page scroll at 375px
-- [ ] No red messages in the browser Console during normal use
-- [ ] Both pages validate (HTML)
+- [x] The live-region attributes from Milestone 2 are still in place (`aria-live` on the status, count, no-match and tally lines; `role="alert"` on the form message)
+- [x] A refusal that comes from the server is shown in the form message line
+- [x] Both pages still have a `<noscript>` message
+- [x] No sideways page scroll at 375px
+- [x] No red messages in the browser Console during normal use
+- [x] Both pages validate (HTML)
 
 ```text
 (the browser code scan from step 6.7: every command should print nothing)
+Nothing was shown 
 ```
 ```text
 (the server code scan from step 6.7: every command should print nothing)
+Same here nothing was shown
 ```
 
-- **375px:** YOUR ANSWER HERE
-- **800px:** YOUR ANSWER HERE
-- **1280px:** YOUR ANSWER HERE
+- **375px:** Both Home and Sensors pages displayed correctly with no horizontal scrolling or cut-off content.
+- **800px:** Both Home and Sensors pages displayed correctly with no horizontal scrolling or cut-off content.
+- **1280px:** Both Home and Sensors pages displayed correctly with no horizontal scrolling or cut-off content.
 
 > Embed your screenshots: `screenshots/final/home-validation.png`, `screenshots/final/core-validation.png`.
 
-YOUR ANSWER HERE
+![Home page HTML validation](screenshots/final/Home-Validation.png)
+
+![Sensors page HTML validation](screenshots/final/Core-validation.png)
 
 ---
 
@@ -1299,52 +1306,86 @@ YOUR ANSWER HERE
 
 ```text
 (PORT=4000 npm start   or the Windows form: the line that proves the server still listens on the port from the environment)
+(base) ➜  aa1-A00305272 git:(main) ✗ PORT=4000 npm start
+
+> dashboard@1.0.0 start
+> node index.js
+
+◇ injected env (1) from .env
+Server listening on port 4000
+Server listening status: true
 ```
 ```text
 (npm ls --depth=0)
+base) ➜  aa1-A00305272 git:(main) ✗ npm ls --depth=0
+dashboard@1.0.0 /Users/mattpheaton/aa1-A00305272
+├── dotenv@18.0.10
+├── express@5.3.0
+├── nodemon@3.1.14
+└── pg@8.23.1
 ```
 
 | Check | Done? | Evidence |
 |---|---|---|
-| The port comes from `process.env.PORT`, with a fallback | | |
-| Every secret has a name in `.env.example`, and no value in Git | | |
-| `package.json` lists every package, and `npm start` works | | |
-| No `localhost` address in any file the browser loads | | |
+| The port comes from process.env.PORT, with a fallback | Yes | index.js line 141: const PORT = process.env.PORT || 3000;. Tested using PORT=4000 npm start; terminal confirmed Server listening on port 4000. |
+| Every secret has a name in .env.example, and no value in Git | Yes, based on the tracked-file check | .env.example contains PORT and DATABASE_URL. git ls-files returned no .env or node_modules entries. |
+| package.json lists every package, and npm start works | Yes | npm ls --depth=0 listed dotenv, express, nodemon, and pg. npm start successfully started the server on port 4000. |
+| No localhost address in any file the browser loads | Yes | grep -rn "localhost\|127.0.0.1" public/ returned no matches. |
 
 ### 7.2 Production database is up to date
 
-- **Did schema.sql change after 4.9? What did I run, and what does SELECT count(*) show now:** YOUR ANSWER HERE
+- **Did schema.sql change after 4.9? What did I run, and what does SELECT count(*) show now:** No, schema.sql did not change after 4.9, so I did not need to run it again. I checked the production sensors table using SELECT COUNT(*), which returned 3 records.
+
+
 
 ### 7.3 The web service shows the finished project
 
 | Setting | My value |
 |---|---|
-| Repository and branch | |
-| Build command | |
-| Start command | |
-| Environment variable names (never the values) | |
+| Repository and branch | Matt120056/Smart-Mine-Operations-Dashboard — main |
+| Build command | npm build |
+| Start command | npm start |
+| Environment variable names (never the values) | DATABASE_URL, PORT |
 
-- **Live address:** https://...
-- **The deploy that started when I merged the Connect Pull Request: did it finish without errors:** YOUR ANSWER HERE
+- **Live address:** https://smart-mine-operations-dashboard.onrender.com
+- **The deploy that started when I merged the Connect Pull Request: did it finish without errors:** yes indeed it did
 
 ### 7.4 Verified live
 
 ```text
 (curl -i of the live GET: status and the first line of the body)
+Live GET:
+HTTP status: HTTP/2 200
+First line of body: [{"id":1,"sensorId":"GAS-001","type":"Gas",...}]
+Result: PASS. The live API returned a JSON array containing three sensor records.
 ```
 ```text
 (curl -i of a live POST, then a live DELETE of that same item)
+Live POST:
+HTTP status: HTTP/2 201 Created
+Created sensor: SHOW-901
+Database ID: 4
+Result: PASS. The server accepted the new sensor and returned the created database record.
+
+Live DELETE request
+
+HTTP/2 204
+
+Deleted sensor with database ID 4. This was the same sensor I created in the POST test.
+
+Result: All three live API tests passed. The production API successfully retrieved, created and deleted sensor records.
 ```
 
-- **What I did in the browser on the live site (load, search, add, remove, reload), and what I saw:** YOUR ANSWER HERE
-- **The log line on the Render dashboard for my own request (copy the line):** YOUR ANSWER HERE
+- **What I did in the browser on the live site (load, search, add, remove, reload), and what I saw:** I opened the live Smart Mine Operations Dashboard on Render. The Home page loaded successfully, and I navigated to the Sensors page. The sensor records appeared on the page. I used the search field to find a sensor and checked that the results updated. I added a temporary test sensor and confirmed that it appeared in the sensor list. I then removed the test sensor and reloaded the page. The remaining sensor records were still displayed after reloading, showing that the application was retrieving saved information from PostgreSQL.
+- **The log line on the Render dashboard for my own request (copy the line):** 
+GET /sensors.html 
 
 > Screenshots: `screenshots/final/live-home-1280.png`, `screenshots/final/live-core-375.png`, `screenshots/final/live-core-1280.png`, `screenshots/final/render-log.png`.
 
 ### 7.5 Cold start and failures
 
-- **How many seconds the first request took after the service had been idle:** YOUR ANSWER HERE
-- **Any deployment failure I met (build failure, crash on start, 502 or 503), what the log said, and how I fixed it. Write "none" and say how you checked if you had none:** YOUR ANSWER HERE
+- **How many seconds the first request took after the service had been idle:** The first request took approximately 0.13 seconds (133 milliseconds). The live /sensors endpoint returned HTTP 200, confirming that the service was responding successfully.
+- **Any deployment failure I met (build failure, crash on start, 502 or 503), what the log said, and how I fixed it. Write "none" and say how you checked if you had none:** None. I checked the Render deployment history and service logs for failed builds, startup crashes, and HTTP 502 or 503 errors. Everything was working correctly, and I did not find any deployment failures.
 
 ### 7.6 Plan B (only if something did not work)
 
@@ -1352,9 +1393,9 @@ YOUR ANSWER HERE
 
 - **Which Plan B I used (B-1 another hosted PostgreSQL, B-2 no database, B-3 live site not working), or "none":** YOUR ANSWER HERE
 
-- **What I tried, in order:** YOUR ANSWER HERE
-- **The exact error from the deploy log:** YOUR ANSWER HERE
-- **What I will show instead in the showcase:** YOUR ANSWER HERE
+- **What I tried, in order:** it worked
+- **The exact error from the deploy log:** it worked
+- **What I will show instead in the showcase:** it worked
 
 ---
 
