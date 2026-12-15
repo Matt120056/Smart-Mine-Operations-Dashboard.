@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sensors · Smart Mine Operations</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div>
+      <h1>SMART MINE OPERATIONS</h1>
+      <p>Mine Monitoring &amp; Safety Dashboard</p>
+    </div>
+    <div class="topbar-right">
+      <span class="online">SYSTEM STATUS: ONLINE</span>
+      <span>Admin Profile</span>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <h2>OVERVIEW</h2>
+      <a href="index.html">Dashboard</a>
+      <a href="index.html">Equipment</a>
+      <a href="sensors.html" class="active">Sensors</a>
+      <a href="index.html">Environment</a>
+      <a href="index.html">Alerts</a>
+      <a href="index.html">Personnel</a>
+    </aside>
+
+    <main class="main">
+      <noscript>This page needs JavaScript to show the list.</noscript>
+
+      <h2>SENSORS</h2>
+      <p class="subtitle">Review the sensors installed at the mine site</p>
+ 
+      <div class="card">
+        <h3>SENSOR LIST</h3>
+        <form id="search-form" class="search-area" action="/search" method="get">
+          <label for="item-search">Find a sensor</label>
+          <input type="search" id="item-search" name="q" placeholder="Sensor ID or type, e.g. GAS or Vibration">
+          <button type="submit">Search</button>
+        </form>
+        <p id="result-count" aria-live="polite"></p>
+        <p id="no-results" class="hidden" aria-live="polite"></p>
+
+        <p id="list-status" aria-live="polite"></p>
+        <p id="tally">0 of 0 sensors flagged for maintenance.</p>
+        <ul id="item-list" class="card-list"></ul>
+      </div>
+      <div class="card add-card">
+        <h3>REGISTER A NEW SENSOR</h3>
+        <form id="add-form" class="add-form">
+          <label for="sensor-id">Sensor ID</label>
+          <input type="text" id="sensor-id" name="sensorId" placeholder="e.g. GAS-011">
+
+          <label for="sensor-type">Sensor type</label>
+          <select id="sensor-type" name="type">
+            <option value="">Choose a type</option>
+            <option value="Temperature">Temperature</option>
+            <option value="Air Quality">Air Quality</option>
+            <option value="Gas Levels">Gas Levels</option>
+            <option value="Vibration">Vibration</option>
+            <option value="Pressure">Pressure</option>
+          </select>
+
+          <label for="sensor-location">Location</label>
+          <select id="sensor-location" name="location">
+            <option value="">Choose a zone</option>
+            <option value="Zone A">Zone A</option>
+            <option value="Zone B">Zone B</option>
+            <option value="Zone C">Zone C</option>
+            <option value="Zone D">Zone D</option>
+            <option value="Zone E">Zone E</option>
+            <option value="Zone F">Zone F</option>
+          </select>
+
+          <label for="sensor-reading">Current reading</label>
+          <input type="text" id="sensor-reading" name="reading" inputmode="decimal" placeholder="e.g. 72.5">
+
+          <label for="sensor-note">Field note</label>
+          <textarea id="sensor-note" name="description" rows="3" placeholder="Where is it and what does it watch?"></textarea>
+
+          <p id="form-message" class="message" role="alert"></p>
+          <button type="submit">Register sensor</button>
+        </form>
+      </div>
+
+    </main>
+  </div>
+</body>
+</html>
