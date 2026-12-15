@@ -9,6 +9,7 @@
 
 const express = require("express");
 const db = require("./db");
+const validateItem = require("./validateItem");
 
 /* 2. APP */
 
@@ -58,64 +59,18 @@ app.get("/sensors", async function (req, res) {
 // POST: Add a new sensor (temporarily in-memory)
 
 // POST: Add a new sensor to PostgreSQL
+// POST: Add a new sensor to PostgreSQL
 app.post("/sensors", async function (req, res) {
-  const body = req.body || {};
+  const validationMessage = validateItem(req.body);
 
-  const sensorId = body.sensorId;
-  const type = body.type;
-  const location = body.location;
-  const reading = body.reading;
-  const description = body.description;
-
-  if (typeof sensorId !== "string" || sensorId.trim() === "") {
+  if (validationMessage) {
     return res.status(400).json({
-      message: "Enter a sensor ID, for example GAS-011."
+      message: validationMessage
     });
   }
 
-  if (sensorId.trim().length > 10) {
-    return res.status(400).json({
-      message: "Keep the sensor ID to 10 characters or fewer."
-    });
-  }
-
-  if (typeof type !== "string" || type.trim() === "") {
-    return res.status(400).json({
-      message: "Choose what the sensor measures from the Sensor type list."
-    });
-  }
-
-  if (typeof location !== "string" || location.trim() === "") {
-    return res.status(400).json({
-      message: "Choose the zone where the sensor is installed."
-    });
-  }
-
-  if (reading === undefined || reading === null || reading === "") {
-    return res.status(400).json({
-      message: "Enter the current reading, for example 72.5."
-    });
-  }
-
-  const numericReading = Number(reading);
-
-  if (!Number.isFinite(numericReading)) {
-    return res.status(400).json({
-      message: "The reading must be a number, for example 72.5."
-    });
-  }
-
-  if (numericReading < 0 || numericReading > 1000) {
-    return res.status(400).json({
-      message: "The reading must be between 0 and 1000."
-    });
-  }
-
-  if (typeof description !== "string" || description.trim() === "") {
-    return res.status(400).json({
-      message: "Add a short field note describing where the sensor is and what it watches."
-    });
-  }
+  const body = req.body;
+  const numericReading = Number(body.reading);
 
   try {
     const result = await db.query(
@@ -132,11 +87,11 @@ app.post("/sensors", async function (req, res) {
          needs_maintenance AS "needsMaintenance",
          description`,
       [
-        sensorId.trim(),
-        type.trim(),
-        location.trim(),
+        body.sensorId.trim(),
+        body.type.trim(),
+        body.location.trim(),
         numericReading,
-        description.trim()
+        body.description.trim()
       ]
     );
 
