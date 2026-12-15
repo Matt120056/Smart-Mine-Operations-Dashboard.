@@ -70,6 +70,13 @@ curl 8.7.1 (arm64-apple-darwin20.0.0) libcurl/8.7.1 OpenSSL/3.6.1 zlib/1.2.13 li
 
 ```text
 (git status --short   after you copy the starter files into the repository)
+(base) ➜  aa1-A00305272 git:(main) git status --short
+ M Final_ProjectMD.md
+ M dashboard/site/sensors.html
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        README-template.md
 ```
 
 ---
@@ -80,18 +87,29 @@ curl 8.7.1 (arm64-apple-darwin20.0.0) libcurl/8.7.1 OpenSSL/3.6.1 zlib/1.2.13 li
 
 > One row per request. Use your own plural noun in the paths (for example `/offers`). Write the exact messages now, and use them exactly in the code. The messages for the Add rules are the same ones you wrote in Milestone 2, in the same order.
 
-**My resource name (plural, lower case):** YOUR ANSWER HERE
+**My resource name (plural, lower case):** sensors 
 
 | Method and path | What it does | What the browser sends | Success: status and body | Errors: status and exact body |
 |---|---|---|---|---|
-| GET | Return every item | nothing | | |
-| POST | Create one item | | | |
-| DELETE /...:id | Remove one item | nothing (the id is in the path) | | |
+| GET /sensors | Return every item | nothing | 200 — JSON array containing all sensors. [] if there are none. | 500 — {"message":"Could not load sensors. Please try again."} |
+| POST /sensors | Create one item | JSON: sensorId, type, location, reading, description | 201 — JSON object containing the newly created sensor, including its generated id, default status, and needsMaintenance. | 400 — {"message":"Enter a sensor ID, for example GAS-011."} or the applicable validation message below. 500 — {"message":"Could not save the sensor. Please try again."} |
+| DELETE /sensors/:id | Remove one item | nothing (the id is in the path) | 204 — Empty response body. | 500 — {"message":"Could not remove sensor. Please try again."} |
 
-- **What my server does when DELETE gets an id that does not exist (204 as in Outcome 8, or 404), and why:** YOUR ANSWER HERE
-- **Which fields the form sends, and which fields the database fills in by itself (defaults):** YOUR ANSWER HERE
-- **The Remove button text, and the exact message if a remove fails:** YOUR ANSWER HERE
-- **The exact message when the browser cannot reach the server at all (add, remove and load):** YOUR ANSWER HERE
+- **What my server does when DELETE gets an id that does not exist (204 as in Outcome 8, or 404), and why:** The server will return 204 No Content, even if the sensor does not exist. This makes DELETE idempotent, meaning repeating the same delete request has the same successful result. It also follows Outcome 8.
+- **Which fields the form sends, and which fields the database fills in by itself (defaults):** The form sends:
+- sensorId
+- type
+- location
+- reading
+- description
+The database fills in:
+- id — automatically generated.
+- status — defaults to Online.
+- needsMaintenance — defaults to false.
+- **The Remove button text, and the exact message if a remove fails:** Button text: Remove
+
+Failure message: Could not remove sensor. Please try again.
+- **The exact message when the browser cannot reach the server at all (add, remove and load):** Cannot connect to the server. Please check your connection and try again.
 
 ### 1.2 Data model
 
@@ -101,22 +119,43 @@ curl 8.7.1 (arm64-apple-darwin20.0.0) libcurl/8.7.1 OpenSSL/3.6.1 zlib/1.2.13 li
 
 | JSON field (Milestone 2) | Column name | SQL type | Constraint or default | Why |
 |---|---|---|---|---|
-| id | id | SERIAL | PRIMARY KEY | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| id | id | SERIAL | PRIMARY KEY | Automatically creates a unique record ID. |
+| sensorid | sensor_id | TEXT | NOT NULL, UNIQUE | Stores the sensor identifier, for example GAS-01. |
+| type | type | TEXT | NOT NULL | Stores type of sensor |
+| location | location | TEXT | NOT NULL | Stores the mine zone where the sensor is installed. |
+| status | status | TEXT | NOT NULL, DEFAULT 'Online' | Stores whether the sensor is Online, Warning or Offline. |
+| reading | reading | DOUBLE PRECISION | NOT NULL | Stores the sensor's current decimal measurement. |
+| needsMaintenance | needs_maintenance | BOOLEAN | NOT NULL, DEFAULT | Tracks whether the sensor needs maintenance. |
+| description | description | TEXT | NOT NULL | Stores the sensor's field note. |
 
-**Second entity (on paper, in my own project):** YOUR ANSWER HERE
+**Second entity (on paper, in my own project):** sensor_readings — stores historical measurements recorded by each sensor, including the reading value and the date and time it was recorded.
 
-**The relationship between the two (one-to-many: which side is "one", which side is "many"):** YOUR ANSWER HERE
+**The relationship between the two (one-to-many: which side is "one", which side is "many"):** One sensors record can have many sensor_readings records. Each sensor reading belongs to one sensor. The sensor_id column in sensor_readings is a foreign key that references the id column in sensors.
 
 ```sql
-YOUR ANSWER HERE
+CREATE TABLE sensors (
+    id SERIAL PRIMARY KEY,
+    sensor_id TEXT NOT NULL UNIQUE,
+    type TEXT NOT NULL,
+    location TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'Online',
+    reading DOUBLE PRECISION NOT NULL
+        CHECK (reading >= 0 AND reading <= 1000),
+    needs_maintenance BOOLEAN NOT NULL DEFAULT false,
+    description TEXT NOT NULL
+);
 ```
 
 > The SQL above is the second table's `CREATE TABLE` including the foreign key line. Writing it is required. Building it is a bonus.
+
+CREATE TABLE sensor_readings (
+    id SERIAL PRIMARY KEY,
+    sensor_id INTEGER NOT NULL
+        REFERENCES sensors(id) ON DELETE CASCADE,
+    reading DOUBLE PRECISION NOT NULL
+        CHECK (reading >= 0 AND reading <= 1000),
+    recorded_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 
 ### 1.3 Test plan
 
@@ -124,23 +163,23 @@ YOUR ANSWER HERE
 
 | ID | Layer | Do this | You should see |
 |---|---|---|---|
-| G1 | API | | |
-| G2 | API | | |
-| P1 | API | | |
-| P2 | API | | |
-| P3 | API | | |
-| P4 | API | | |
-| P5 | API | | |
-| P6 | API | | |
-| D1 | API | | |
-| D2 | API | | |
-| D3 | API | | |
-| X1 | API | A path that does not exist | |
-| R1 | Database | Add an item, restart the server, ask for the list | |
-| R2 | Page | Add an item in the page, reload the page | |
-| L1 | Live | Run G1, P1 and D1 against the live address | |
-| RM1 | Page | Press Remove on a card | |
-| RM2 | Page | Press Remove on a card while a search is active | |
+| G1 | API | GET /sensors | 200 and a JSON array of sensors |
+| G2 | API |GET /sensors after adding a sensor | 200 and the new sensor in the list |
+| P1 | API | POST a valid sensor | 201 and the new sensor returned |
+| P2 | API | POST without sensorId | 400 and sensor ID required message |
+| P3 | API | POST with a sensor ID longer than 10 characters | 400 and maximum length message |
+| P4 | API | POST without type | 400 and sensor type required message |
+| P5 | API | POST without location | 400 and location required message |
+| P6 | API | POST with a reading above 1000 | 400 and reading range message |
+| D1 | API | DELETE an existing sensor ID | 204 and the sensor is removed |
+| D2 | API | DELETE an ID that does not exist | 204 and no database change |
+| D3 | API | DELETE using an invalid ID | 204 and no database change |
+| X1 | API | A path that does not exist | 404 Not Found |
+| R1 | Database | Add an item, restart the server, ask for the list | The sensor stays in PostgreSQL |
+| R2 | Page | Add an item in the page, reload the page | The sensor stays visible |
+| L1 | Live | Run G1, P1 and D1 against the live address | The live API returns the expected results |
+| RM1 | Page | Press Remove on a card | The card disappears after successful deletion |
+| RM2 | Page | Press Remove on a card while a search is active | The card disappears and the search results update |
 
 ### 1.4 "Done when" checklists
 
@@ -148,11 +187,11 @@ YOUR ANSWER HERE
 
 | Issue | "Done when" (three checks, with test ids) |
 |---|---|
-| Server | |
-| Database | |
-| Connect | |
-| Deploy | |
-| Docs | |
+| Server | G1: GET sensors works; P1: valid sensor can be added; D1: sensor can be deleted. |
+| Database | R1: data survives server restart; R2: data survives page reload; P6: invalid reading is rejected. |
+| Connect | Page loads sensors from the server; adding a sensor saves through POST; removing a sensor uses DELETE. |
+| Deploy | Production database is created; production schema and seed data are loaded; live API responds successfully. |
+| Docs | README explains the project; setup instructions work; known limitations and future work are documented. |
 
 ---
 
@@ -162,12 +201,33 @@ YOUR ANSWER HERE
 
 ```text
 (in the Node REPL, started with the command  node :   document   and   typeof document   and   typeof window   and   typeof process   and   process.argv.length)
+
+Welcome to Node.js v22.17.0.
+Type ".help" for more information.
+> typeof document
+'undefined'
+> typeof window
+'undefined'
+> typeof process
+'object'
+> process.argv.length
+1
 ```
 ```text
 (the output of  node hello.js  where hello.js holds one console.log line)
+
+(base) ➜  aa1-A00305272 git:(feature/database) ✗ node hello.js 
+Hello from Node.js!
+
+
+
+
 ```
 ```text
 (the command that reads your Milestone 2 data file with fs, and the number it printed)
+
+(base) ➜  aa1-A00305272 git:(feature/database) ✗ node -e "const fs = require('fs'); const sensors = JSON.parse(fs.readFileSync('public/data.json', 'utf8')); console.log('Number of sensors:', sensors.length);"
+Number of sensors: 10
 ```
 
 - **Where did the console.log text appear, and why is that different from Outcome 5:** YOUR ANSWER HERE
@@ -177,30 +237,129 @@ YOUR ANSWER HERE
 
 ```text
 (cat .gitignore)
+(base) ➜  aa1-A00305272 git:(feature/database) ✗ cat .gitignore 
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+
+!.env.example
+
+# macOS files
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*%         
+
 ```
 ```text
 (git status --short   after npm install: node_modules must not appear)
+(base) ➜  aa1-A00305272 git:(feature/database) ✗ git status --short
+ M Final_ProjectMD.md
+ M index.js
+ M validateItem.js
+?? hello.js
+
 ```
 
-- **Why does `node_modules/` not belong in Git, and how does a teammate get the packages back:** YOUR ANSWER HERE
-- **Why does `.env` go in the same file:** YOUR ANSWER HERE
+- **Why does `node_modules/` not belong in Git, and how does a teammate get the packages back:** 
+- **Why does `.env` go in the same file:** so that the program can see the URL and port, if its outside the project file it will not connect.
 
 ### 2.3 package.json and npm
 
 ```text
 (cat package.json)
+{
+  "name": "dashboard",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
+
 ```
 ```text
 (ls node_modules | wc -l   and   ls package-lock.json)
+
+107 | 1
 ```
 
-- **What `package-lock.json` is for:** YOUR ANSWER HERE
-- **What `npm start` runs, and why it is better than everyone typing the file name:** YOUR ANSWER HERE
+- **What `package-lock.json` is for:** Its like the ID card for the project, it says what the prject and and what packages it needs. 
+- **What `npm start` runs, and why it is better than everyone typing the file name:** it starts the index.js file and its easy to just say npm start when you dont know what the file is your trying to start if your not the main dev on a project.
 
 ### 2.4 My first module
 
 ```js
-YOUR ANSWER HERE
+
+function validateItem(body) {
+  if (!body) {
+    return "Enter a sensor ID, for example GAS-011.";
+  }
+
+  const sensorId = body.sensorId;
+  const type = body.type;
+  const location = body.location;
+  const readingText = String(body.reading ?? "").trim();
+  const description = body.description;
+
+  if (typeof sensorId !== "string" || sensorId.trim() === "") {
+    return "Enter a sensor ID, for example GAS-011.";
+  }
+
+  if (sensorId.trim().length > 10) {
+    return "Keep the sensor ID to 10 characters or fewer.";
+  }
+
+  if (typeof type !== "string" || type === "") {
+    return "Choose what the sensor measures from the Sensor type list.";
+  }
+
+  if (typeof location !== "string" || location === "") {
+    return "Choose the zone where the sensor is installed.";
+  }
+
+  if (readingText === "") {
+    return "Enter the current reading, for example 72.5.";
+  }
+
+  const reading = Number(readingText);
+
+  if (Number.isNaN(reading)) {
+    return "The reading must be a number, for example 72.5.";
+  }
+
+  if (reading < 0 || reading > 1000) {
+    return "The reading must be between 0 and 1000.";
+  }
+
+  if (typeof description !== "string" || description.trim() === "") {
+    return "Add a short field note describing where the sensor is and what it watches.";
+  }
+
+  return "";
+}
+
+module.exports = validateItem;
+
 ```
 
 ```text
@@ -215,6 +374,7 @@ YOUR ANSWER HERE
 
 ```text
 (git log v0.2.0..HEAD --oneline | wc -l   after Part 2)
+22
 ```
 
 ---
@@ -223,34 +383,150 @@ YOUR ANSWER HERE
 
 ### 3.1 Hello Express
 
-- **The address I opened, and what the browser showed:** YOUR ANSWER HERE
-- **What the terminal printed when I opened it:** YOUR ANSWER HERE
-- **What `req` and `res` are, in one line each:** YOUR ANSWER HERE
+- **The address I opened, and what the browser showed:** http://localhost:3000/hello — the browser displayed the response from the Express /hello route
+- **What the terminal printed when I opened it:** The terminal printed a request log showing GET /hello.
+- **What `req` and `res` are, in one line each:** req is the request object, which contains information sent by the client.
+res is the response object, which the server uses to send information back to the client.
 
 ### 3.2 Middleware
 
 ```js
-YOUR ANSWER HERE
+app.use(function (req, res, next) {
+  console.log(req.method + " " + req.path);
+  next();
+});
+
+app.use(express.static("public"));
+app.use(express.json());
 ```
 
-- **What the logging middleware prints for a missing page, and why it still prints:** YOUR ANSWER HERE
-- **Why `express.static("public")` and `express.json()` are registered before the routes:** YOUR ANSWER HERE
+- **What the logging middleware prints for a missing page, and why it still prints:** It prints the HTTP method and requested path, such as GET /missing-page. It still prints because the logging middleware runs before Express checks whether a route or static file exists. 
+- **Why `express.static("public")` and `express.json()` are registered before the routes:** They need to run before the routes so Express can serve files from the public folder and read JSON data sent in request bodies. This makes that information available when the route handlers run.
 
 ### 3.3 Data in memory
 
 ```text
 (the Node line that shows the id problem of  tasks.length + 1  after a delete, and its output)
+const tasks = [{id: 1}, {id: 2}, {id: 3}];
+tasks.splice(1, 1);
+const nextId = tasks.length + 1;
+console.log("Remaining IDs:", tasks.map(task => task.id));
+console.log("New ID using length + 1:", nextId);
+'
+Remaining IDs: [ 1, 3 ]
+New ID using length + 1: 3
 ```
 
-- **Why I use a `nextId` counter and not `length + 1`:** YOUR ANSWER HERE
+- **Why I use a `nextId` counter and not `length + 1`:** The array length changes when an item is deleted. If I use length + 1, the application could reuse an ID that already belongs to another item. A separate nextId counter keeps IDs unique as new items are added.
+
+
 
 ### 3.4 to 3.6 My three routes
 
 ```js
-YOUR ANSWER HERE
+// GET: Return all sensors
+app.get("/sensors", async function (req, res) {
+  try {
+    const result = await db.query(`
+      SELECT
+        id,
+        sensor_id AS "sensorId",
+        type,
+        location,
+        status,
+        reading,
+        needs_maintenance AS "needsMaintenance",
+        description
+      FROM sensors
+      ORDER BY id;
+    `);
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Could not load sensors:", error.message);
+    res.status(500).json({
+      message: "Could not load sensors. Please try again."
+    });
+  }
+});
+
+// POST: Add a new sensor
+app.post("/sensors", async function (req, res) {
+  const validationMessage = validateItem(req.body);
+
+  if (validationMessage) {
+    return res.status(400).json({
+      message: validationMessage
+    });
+  }
+
+  const body = req.body;
+  const numericReading = Number(body.reading);
+
+  try {
+    const result = await db.query(
+      `INSERT INTO sensors
+        (sensor_id, type, location, reading, description)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING
+         id,
+         sensor_id AS "sensorId",
+         type,
+         location,
+         status,
+         reading,
+         needs_maintenance AS "needsMaintenance",
+         description`,
+      [
+        body.sensorId.trim(),
+        body.type.trim(),
+        body.location.trim(),
+        numericReading,
+        body.description.trim()
+      ]
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error("Could not add sensor:", error.message);
+
+    if (error.code === "23505") {
+      return res.status(400).json({
+        message: "That sensor ID already exists."
+      });
+    }
+
+    res.status(500).json({
+      message: "Could not add sensor. Please try again."
+    });
+  }
+});
+
+// DELETE: Remove a sensor
+app.delete("/sensors/:id", async function (req, res) {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(204).send();
+  }
+
+  try {
+    await db.query(
+      "DELETE FROM sensors WHERE id = $1",
+      [id]
+    );
+
+    res.status(204).send();
+  } catch (error) {
+    console.error("Could not remove sensor:", error.message);
+    res.status(500).json({
+      message: "Could not remove sensor. Please try again."
+    });
+  }
+});
 ```
 
-- **What happened when I took `Number()` away in the delete route, and what the client saw:** YOUR ANSWER HERE
+- **What happened when I took `Number()` away in the delete route, and what the client saw:** When I removed Number(), the ID from req.params stayed as a string instead of becoming a number. This caused the numeric ID validation to fail. The client did not successfully delete the sensor and received an unsuccessful response.
 
 ### 3.7 Tests with curl (or Postman)
 
@@ -258,39 +534,159 @@ YOUR ANSWER HERE
 
 ```text
 (G1: the list)
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 747
+ETag: W/"2eb-Mf1S5PvWMGtgj4ne8gG5aCInCG4"
+Date: Tue, 15 Dec 2026 05:19:23 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+[{"id":1,"sensorId":"GAS-001","type":"Gas","location":"North Tunnel","status":"Online","reading":42.5,"needsMaintenance":false,"description":"Gas monitoring sensor in the North Tunnel."},{"id":2,"sensorId":"TEMP-002","type":"Temperature","location":"Main Shaft","status":"Online","reading":28.4,"needsMaintenance":false,"description":"Temperature monitoring sensor in the Main Shaft."},{"id":3,"sensorId":"AIR-003","type":"Air Quality","location":"Processing Area","status":"Online","reading":65,"needsMaintenance":true,"description":"Air quality monitoring sensor in the Processing Area."},{"id":8,"sensorId":"AIR-812","type":"Air Quality","location":"Zone C","status":"Online","reading":820,"needsMaintenance":false,"description":"Its the sun"}]%
 ```
 ```text
 (P1: a good POST)
+-H "Content-Type: application/json" \
+-d '{"sensorId":"GAS-011","type":"Gas","location":"North Tunnel","reading":72.5,"description":"Testing a new gas sensor."}'
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 168
+ETag: W/"a8-Nxjs7XDjZSKcapduR3hiCbpLKJA"
+Date: Tue, 15 Dec 2026 05:19:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":9,"sensorId":"GAS-011","type":"Gas","location":"North Tunnel","status":"Online","reading":72.5,"needsMaintenance":false,"description":"Testing a new gas sensor."}%   
 ```
 ```text
 (P2 to P6: every refused POST, one after the other)
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 53
+ETag: W/"35-2p+dRG2SGpbkIU37KqReYwZTyF0"
+Date: Tue, 15 Dec 2026 05:20:13 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"message":"Enter a sensor ID, for example GAS-011."}HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 59
+ETag: W/"3b-y4mdusoSuwppaIhlYR2h8QvGOUE"
+Date: Tue, 15 Dec 2026 05:20:14 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"message":"Keep the sensor ID to 10 characters or fewer."}HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 72
+ETag: W/"48-BlhIONGcdNnjghcpEdiXSkiYW3I"
+Date: Tue, 15 Dec 2026 05:20:14 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"message":"Choose what the sensor measures from the Sensor type list."}HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 60
+ETag: W/"3c-PDBE6mV2PSOeTg4AKpKrQRy1D7Y"
+Date: Tue, 15 Dec 2026 05:20:14 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"message":"Choose the zone where the sensor is installed."}HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 53
+ETag: W/"35-0QV6qvMoDSH6zfUI4IWY4QCk8WE"
+Date: Tue, 15 Dec 2026 05:20:14 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"message":"The reading must be between 0 and 1000."}% 
 ```
 ```text
 (D1: a DELETE, then the list again)
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+Date: Tue, 15 Dec 2026 05:21:39 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 916
+ETag: W/"394-fj101wLY31YPJ6VBW5MGmpJQ8fY"
+Date: Tue, 15 Dec 2026 05:21:39 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+[{"id":1,"sensorId":"GAS-001","type":"Gas","location":"North Tunnel","status":"Online","reading":42.5,"needsMaintenance":false,"description":"Gas monitoring sensor in the North Tunnel."},{"id":2,"sensorId":"TEMP-002","type":"Temperature","location":"Main Shaft","status":"Online","reading":28.4,"needsMaintenance":false,"description":"Temperature monitoring sensor in the Main Shaft."},{"id":3,"sensorId":"AIR-003","type":"Air Quality","location":"Processing Area","status":"Online","reading":65,"needsMaintenance":true,"description":"Air quality monitoring sensor in the Processing Area."},{"id":8,"sensorId":"AIR-812","type":"Air Quality","location":"Zone C","status":"Online","reading":820,"needsMaintenance":false,"description":"Its the sun"},{"id":9,"sensorId":"GAS-011","type":"Gas","location":"North Tunnel","status":"Online","reading":72.5,"needsMaintenance":false,"description":"Testing a new gas sensor."}]%  
 ```
 ```text
 (D2 and D3, and X1: the wrong path)
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+Date: Tue, 15 Dec 2026 05:22:09 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+Date: Tue, 15 Dec 2026 05:22:09 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Content-Security-Policy: default-src 'none'
+X-Content-Type-Options: nosniff
+Content-Type: text/html; charset=utf-8
+Content-Length: 149
+Date: Tue, 15 Dec 2026 05:22:09 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /wrong-path</pre>
+</body>
+</html>
 ```
 
 ### 3.8 Query strings
 
 ```text
 (a request with ?x=1&y=two, and what the terminal printed from req.query)
+{ x: '1', y: 'two' }
 ```
 
-- **Where in the request does each of these live: `req.params`, `req.query`, `req.body`:** YOUR ANSWER HERE
+- **Where in the request does each of these live: `req.params`, `req.query`, `req.body`:** req.params contains values from the URL path, such as a sensor ID. req.query contains values after the question mark in the URL. req.body contains the data sent with the request, usually as JSON.
 
 ### 3.9 Express serves my Milestone 2 site
 
-- **The address of my page now (no Live Server):** YOUR ANSWER HERE
-- **What the Network panel showed for the data request, and what is the same and different from Milestone 2:** YOUR ANSWER HERE
+- **The address of my page now (no Live Server):** http://localhost:3000.
+- **What the Network panel showed for the data request, and what is the same and different from Milestone 2:** 
+The Network panel showed a GET request to /sensors that returned a 200 OK status. The response contained the sensor data in JSON format. This is similar to Milestone 2 because the website still displays the same sensor information. The difference is that the data is now retrieved from my Express server and PostgreSQL database instead of being loaded directly from the local data.json file.
 
 ### 3.10 Restart test
 
-- **What I added, what happened after the server restarted, and why:** YOUR ANSWER HERE
+- **What I added, what happened after the server restarted, and why:** I added a sensor through the application and confirmed that it remained after refreshing the page. The data is stored in PostgreSQL, so it is not lost when the page reloads. I also tested adding and deleting a sensor through the API.
 
 ```text
 (git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/server-api: expect about 12)
+(base) ➜  aa1-A00305272 git:(feature/database) ✗ git log v0.2.0..HEAD --oneline | wc -l
+      22
 ```
 
 ---
@@ -299,69 +695,288 @@ YOUR ANSWER HERE
 
 ### 4.1 My development database
 
-- **Connection string, with the password and host hidden (keep the shape):** `postgres://USER:***@HOST:PORT/NAME`
-- **Proof that .env is ignored:**
+- **Connection string, with the password and host hidden (keep the shape):** `postgresql://mattpheaton:***@HOST:5432/smart_mine_dev`
+- **Proof that .env is ignored:** (base) ➜  aa1-A00305272 git:(feature/database) ✗ git check-ignore -v .env
+.gitignore:5:.env       .env
 
 ```text
-(git check-ignore -v .env)
+(git check-ignore -v .env) 
+(base) ➜  aa1-A00305272 git:(feature/database) ✗ git check-ignore -v .env
+.gitignore:5:.env       .env
 ```
 
 ### 4.2 schema.sql
 
 ```sql
-YOUR ANSWER HERE
+CREATE TABLE sensors (
+    id SERIAL PRIMARY KEY,
+    sensor_id TEXT NOT NULL UNIQUE,
+    type TEXT NOT NULL,
+    location TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'Online',
+    reading DOUBLE PRECISION NOT NULL
+        CHECK (reading >= 0 AND reading <= 1000),
+    needs_maintenance BOOLEAN NOT NULL DEFAULT false,
+    description TEXT NOT NULL
+);
 ```
 
 ```text
 (the output that shows the table's columns: \d tablename in psql, or the same information from your tool)
+smart_mine_dev=# \d sensors
+                                      Table "public.sensors"
+      Column       |       Type       | Collation | Nullable |               Default               
+-------------------+------------------+-----------+----------+-------------------------------------
+ id                | integer          |           | not null | nextval('sensors_id_seq'::regclass)
+ sensor_id         | text             |           | not null | 
+ type              | text             |           | not null | 
+ location          | text             |           | not null | 
+ status            | text             |           | not null | 'Online'::text
+ reading           | double precision |           | not null | 
+ needs_maintenance | boolean          |           | not null | false
+ description       | text             |           | not null | 
+Indexes:
+    "sensors_pkey" PRIMARY KEY, btree (id)
+    "sensors_sensor_id_key" UNIQUE CONSTRAINT, btree (sensor_id)
+Check constraints:
+    "sensors_reading_check" CHECK (reading >= 0::double precision AND reading <= 1000::double precision)
 ```
 
 ### 4.3 seed.sql
 
 ```sql
-YOUR ANSWER HERE
+
+INSERT INTO sensors (
+    sensor_id,
+    type,
+    location,
+    status,
+    reading,
+    needs_maintenance,
+    description
+)
+VALUES
+(
+    'GAS-001',
+    'Gas',
+    'North Tunnel',
+    'Online',
+    42.5,
+    false,
+    'Gas monitoring sensor in the North Tunnel.'
+),
+(
+    'TEMP-002',
+    'Temperature',
+    'Main Shaft',
+    'Online',
+    28.4,
+    false,
+    'Temperature monitoring sensor in the Main Shaft.'
+),
+(
+    'AIR-003',
+    'Air Quality',
+    'Processing Area',
+    'Online',
+    65.0,
+    true,
+    'Air quality monitoring sensor in the Processing Area.'
+);
+
 ```
 
 ```text
 (SELECT count(*) FROM yourtable;   and the row that has the tricky text)
+smart_mine_dev=# SELECT count(*) FROM sensors;
+ count 
+-------
+     5
+(1 row)
+
+
+ id | sensor_id |    type     |    location     | status | reading | needs_maintenance |                      description                      
+----+-----------+-------------+-----------------+--------+---------+-------------------+-------------------------------------------------------
+  1 | GAS-001   | Gas         | North Tunnel    | Online |    42.5 | f                 | Gas monitoring sensor in the North Tunnel.
+  2 | TEMP-002  | Temperature | Main Shaft      | Online |    28.4 | f                 | Temperature monitoring sensor in the Main Shaft.
+  3 | AIR-003   | Air Quality | Processing Area | Online |      65 | t                 | Air quality monitoring sensor in the Processing Area.
+  8 | AIR-812   | Air Quality | Zone C          | Online |     820 | f                 | Its the sun
+  9 | GAS-011   | Gas         | North Tunnel    | Online |    72.5 | f                 | Testing a new gas sensor.
+(5 rows)
+
+
 ```
 
 ### 4.4 Constraints at work
 
 ```text
 (the error when you INSERT a row with no value for a NOT NULL column)
+ERROR:  null value in column "description" of relation "sensors" violates not-null constraint
+DETAIL:  Failing row contains (10, TEST-001, Gas, North Tunnel, Online, 72.5, f, null).
 ```
 ```text
 (what happened when you INSERT a row with an empty title '' , and the SQL that removed it)
+When I tried to insert a sensor without a description, PostgreSQL rejected the INSERT because the description column has a NOT NULL constraint. The error showed that the description value was null.
+
+ERROR: null value in column "description" of relation "sensors" violates not-null constraint
 ```
 
-- **What NOT NULL stops, and what it does not stop:** YOUR ANSWER HERE
-- **Why I still need validation on the server:** YOUR ANSWER HERE
+- **What NOT NULL stops, and what it does not stop:** NOT NULL prevents a database column from being left without a value. It does not prevent someone from entering an empty string, because an empty string is still a value.
+- **Why I still need validation on the server:** Server-side validation checks whether the submitted information makes sense before it reaches the database. It checks required fields, sensor ID length, and whether the reading is a valid number between 0 and 1000. Database constraints provide another layer of protection.
 
 ### 4.5 Connecting from Node
 
 ```text
 (the output of the one-line connection test, SELECT NOW())
+◇ injected env (2) from .env
+◇ injected env (0) from .env
+{ now: 2026-12-15T05:36:31.628Z }
 ```
 
-- **What the dotenv message says when the .env file is missing:** YOUR ANSWER HERE
+- **What the dotenv message says when the .env file is missing:** It reports that zero environment variables were loaded, commonly shown as injecting env (0) from .env or a similar message depending on the dotenv version.
+
+
 
 ### 4.6 My routes with PostgreSQL
 
 ```js
-YOUR ANSWER HERE
+// GET: Return all sensors from PostgreSQL
+app.get("/sensors", async function (req, res) {
+  try {
+    const result = await db.query(`
+      SELECT
+        id,
+        sensor_id AS "sensorId",
+        type,
+        location,
+        status,
+        reading,
+        needs_maintenance AS "needsMaintenance",
+        description
+      FROM sensors
+      ORDER BY id;
+    `);
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Could not load sensors:", error.message);
+
+    res.status(500).json({
+      message: "Could not load sensors. Please try again."
+    });
+  }
+});
+
+// POST: Add a new sensor to PostgreSQL
+app.post("/sensors", async function (req, res) {
+  const validationMessage = validateItem(req.body);
+
+  if (validationMessage) {
+    return res.status(400).json({
+      message: validationMessage
+    });
+  }
+
+  const body = req.body;
+  const numericReading = Number(body.reading);
+
+  try {
+    const result = await db.query(
+      `INSERT INTO sensors
+        (sensor_id, type, location, reading, description)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING
+         id,
+         sensor_id AS "sensorId",
+         type,
+         location,
+         status,
+         reading,
+         needs_maintenance AS "needsMaintenance",
+         description`,
+      [
+        body.sensorId.trim(),
+        body.type.trim(),
+        body.location.trim(),
+        numericReading,
+        body.description.trim()
+      ]
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error("Could not add sensor:", error.message);
+
+    if (error.code === "23505") {
+      return res.status(400).json({
+        message: "That sensor ID already exists."
+      });
+    }
+
+    res.status(500).json({
+      message: "Could not add sensor. Please try again."
+    });
+  }
+});
+
+// DELETE: Remove a sensor from PostgreSQL
+app.delete("/sensors/:id", async function (req, res) {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(204).send();
+  }
+
+  try {
+    await db.query(
+      "DELETE FROM sensors WHERE id = $1",
+      [id]
+    );
+
+    res.status(204).send();
+  } catch (error) {
+    console.error("Could not remove sensor:", error.message);
+
+    res.status(500).json({
+      message: "Could not remove sensor. Please try again."
+    });
+  }
+});
 ```
 
 ```text
 (a POST whose title is  x'); DROP TABLE yourtable;--   and the list afterwards)
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 171
+ETag: W/"ab-cW02hRSYRDXLwbUBZ3j2hsYjXyg"
+Date: Tue, 15 Dec 2026 05:37:48 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":12,"sensorId":"SQL-TEST","type":"Gas","location":"North Tunnel","status":"Online","reading":72.5,"needsMaintenance":false,"description":"x'); DROP TABLE sensors;--"}%  
+
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 1253
+ETag: W/"4e5-mZhJ1yNyDHT3opxN/ef4KG/y0zo"
+Date: Tue, 15 Dec 2026 05:38:49 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+[{"id":1,"sensorId":"GAS-001","type":"Gas","location":"North Tunnel","status":"Online","reading":42.5,"needsMaintenance":false,"description":"Gas monitoring sensor in the North Tunnel."},{"id":2,"sensorId":"TEMP-002","type":"Temperature","location":"Main Shaft","status":"Online","reading":28.4,"needsMaintenance":false,"description":"Temperature monitoring sensor in the Main Shaft."},{"id":3,"sensorId":"AIR-003","type":"Air Quality","location":"Processing Area","status":"Online","reading":65,"needsMaintenance":true,"description":"Air quality monitoring sensor in the Processing Area."},{"id":8,"sensorId":"AIR-812","type":"Air Quality","location":"Zone C","status":"Online","reading":820,"needsMaintenance":false,"description":"Its the sun"},{"id":9,"sensorId":"GAS-011","type":"Gas","location":"North Tunnel","status":"Online","reading":72.5,"needsMaintenance":false,"description":"Testing a new gas sensor."},{"id":11,"sensorId":"","type":"Gas","location":"North Tunnel","status":"Online","reading":72.5,"needsMaintenance":false,"description":"Testing an empty sensor ID."},{"id":12,"sensorId":"SQL-TEST","type":"Gas","location":"North Tunnel","status":"Online","reading":72.5,"needsMaintenance":false,"description":"x'); DROP TABLE sensors;--"}]%   
+
+
 ```
 
-- **What a parameterized query is, and what SQL injection would have done without it:** YOUR ANSWER HERE
-- **Why `RETURNING *`, why `result.rows[0]`, and why `ORDER BY id`:** YOUR ANSWER HERE
+- **What a parameterized query is, and what SQL injection would have done without it:** A parameterized query separates SQL instructions from the data being submitted. The $1, $2, and other placeholders are filled with values separately. Without parameterization, someone could try to enter SQL commands as data and potentially change or damage the database.
+- **Why `RETURNING *`, why `result.rows[0]`, and why `ORDER BY id`:** RETURNING sends the newly inserted database row back after an INSERT. result.rows[0] gets the first returned row so the server can send it to the client. ORDER BY id keeps the sensor list in a consistent order.
 
 ### 4.7 Persistence
 
-- **What I added, what I did to the server, and what the list showed afterwards. How is this different from 3.10:** YOUR ANSWER HERE
+- **What I added, what I did to the server, and what the list showed afterwards. How is this different from 3.10:**  I added a sensor and confirmed that it was stored in PostgreSQL. Unlike the earlier in-memory version in Part 3.10, the data is stored in a database and is not lost when the Node server restarts.
 
 ### 4.8 Port and Pull Request
 
@@ -369,10 +984,12 @@ YOUR ANSWER HERE
 (PORT=4000 npm start   or the Windows form: the line that proves the port comes from the environment)
 ```
 
-- **The Pull Request link, and the line in it that closes the Database issue:** YOUR ANSWER HERE
+- **The Pull Request link, and the line in it that closes the Database issue:** 
+https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./issues/13
 
 ```text
 (git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/database: expect about 20)
+22
 ```
 
 ### 4.9 My first deploy
