@@ -1,5 +1,5 @@
 /* ==========================================================
-   validateItem.js (Final Submission, Part 2)
+   validateItem.js (Final Submission)
    Checks the data that arrives at the server.
    Returns the message for the FIRST problem it finds,
    or "" (an empty string) when everything is fine.

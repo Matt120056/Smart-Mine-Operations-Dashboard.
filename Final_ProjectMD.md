@@ -982,6 +982,14 @@ Keep-Alive: timeout=5
 
 ```text
 (PORT=4000 npm start   or the Windows form: the line that proves the port comes from the environment)
+(base) ➜  aa1-A00305272 git:(feature/database) ✗ npm start
+
+> dashboard@1.0.0 start
+> node index.js
+
+◇ injected env (2) from .env
+Server listening on port 3000
+Server listening status: true
 ```
 
 - **The Pull Request link, and the line in it that closes the Database issue:** 
@@ -994,19 +1002,30 @@ https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./issues/13
 
 ### 4.9 My first deploy
 
-- **Where my production database lives (Render PostgreSQL), its region, the date I created it, and the date it expires (30 days later):** YOUR ANSWER HERE
-- **Which address the web service uses, and which one I used from my computer to run my SQL files (internal or external), and why:** YOUR ANSWER HERE
-- **The names of the settings in the Render dashboard (names only, no values), and whether I needed DATABASE_SSL:** YOUR ANSWER HERE
+- **Where my production database lives (Render PostgreSQL), its region, the date I created it, and the date it expires (30 days later):** Render | Ohio (US East) | Dec 15th (mydatabase corrupted or something it just stopped responding) | Expires jan 14th.
+- **Which address the web service uses, and which one I used from my computer to run my SQL files (internal or external), and why:** The Render web service uses the Internal Database URL because it runs inside Render in the same region. I used the External Database URL from my Mac because my computer connects from outside Render.
+- **The names of the settings in the Render dashboard (names only, no values), and whether I needed DATABASE_SSL:**
+DATABASE_URL. I did not need DATABASE_SSL because I used the Internal Database URL. 
 
 ```text
 (how I ran schema.sql and seed.sql against the production database, and the output of SELECT count(*))
+
+SELECT COUNT(*) FROM sensors;
+
+ count
+-------
+     3
+(1 row)
 ```
 
 ```text
 (curl -i https://MY-LIVE-ADDRESS/items   the status line and the first line of the answer)
+
+HTTP/2 200
+[{"id":1,"sensorId":"GAS-001","type":"Gas","location":"North Tunnel","status":"Online","reading":42.5,"needsMaintenance":false,"description":"Gas monitoring sensor in the North Tunnel."}]
 ```
 
-- **Anything that went wrong on the first deploy, how I found out, and the fix (or "nothing"):** YOUR ANSWER HERE
+- **Anything that went wrong on the first deploy, how I found out, and the fix (or "nothing"):** surprisingly it worked first time around.
 
 ---
 
@@ -1015,39 +1034,120 @@ https://github.com/Matt120056/Smart-Mine-Operations-Dashboard./issues/13
 ### 5.1 Load from the server
 
 ```js
-YOUR ANSWER HERE
+const response = await fetch("/sensors");
 ```
 
-- **The request the Network panel now shows (method, path, status, type):** YOUR ANSWER HERE
-- **Why the path is `/items`-style and not a full address with localhost:** YOUR ANSWER HERE
-- **Proof that no script still asks for the old data file:**
+- **The request the Network panel now shows (method, path, status, type):** GET /sensors, status 200, type fetch.
+- **Why the path is `/items`-style and not a full address with localhost:** The page and API are served by the same Express server, so a relative path works locally and on Render without changing the code.
+- **Proof that no script still asks for the old data file:** grep -n "data.json" public/*.js returned no results.
 
 ```text
-(grep -n "data.json" public/*.js   should print nothing)
+(grep -n "data.json" public/*.js   should print nothing) it does indeed print nothing
 ```
 
 ### 5.2 Add through the server
 
 ```js
-YOUR ANSWER HERE
+app.post("/sensors", async function (req, res) {
+  const validationMessage = validateItem(req.body);
+
+  if (validationMessage) {
+    return res.status(400).json({
+      message: validationMessage
+    });
+  }
+
+  const body = req.body;
+  const numericReading = Number(body.reading);
+
+  try {
+    const result = await db.query(
+      `INSERT INTO sensors
+        (sensor_id, type, location, reading, description)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING
+         id,
+         sensor_id AS "sensorId",
+         type,
+         location,
+         status,
+         reading,
+         needs_maintenance AS "needsMaintenance",
+         description`,
+      [
+        body.sensorId.trim(),
+        body.type.trim(),
+        body.location.trim(),
+        numericReading,
+        body.description.trim()
+      ]
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error("Could not add sensor:", error.message);
+
+    if (error.code === "23505") {
+      return res.status(400).json({
+        message: "That sensor ID already exists."
+      });
+    }
+
+    res.status(500).json({
+      message: "Could not add sensor. Please try again."
+    });
+  }
+});
 ```
 
-- **Why the page checks the form AND the server checks it again:** YOUR ANSWER HERE
-- **Where the new item's id comes from now:** YOUR ANSWER HERE
-- **What the form shows when the server refuses (I tested it with the browser checks off, or with curl):** YOUR ANSWER HERE
+- **Why the page checks the form AND the server checks it again:** The browser checks give the user quick feedback and stop incorrect information before it is sent. The server checks protect the database because someone could bypass the browser checks and send a request directly to the API.
+
+- **Where the new item's id comes from now:** The id is generated automatically by PostgreSQL because the id column uses SERIAL PRIMARY KEY. The server returns the saved sensor, including its new id, using RETURNING.
+
+- **What the form shows when the server refuses (I tested it with the browser checks off, or with curl):** The form displays the error message returned by the server. For example, if I use a sensor ID that already exists, the server returns a 400 response with "That sensor ID already exists."
 
 ### 5.3 Remove
 
 ```js
-YOUR ANSWER HERE
+async function removeSensor(id) {
+  try {
+    const response = await fetch(API_URL + "/" + id, {
+      method: "DELETE"
+    });
+
+    if (response.status !== 204) {
+      formMessage.textContent =
+        "Could not remove sensor. Please try again.";
+      return;
+    }
+
+    items = items.filter(function (sensor) {
+      return sensor.id !== id;
+    });
+
+    filterItems(itemSearch.value);
+    updateTally();
+
+    formMessage.textContent = "";
+
+    if (items.length === 0) {
+      listStatus.textContent = "No sensors have been registered yet.";
+    }
+
+  } catch (error) {
+    formMessage.textContent =
+      "Cannot connect to the server. Please check your connection and try again.";
+  }
+}
 ```
 
-- **Why the page checks the status code 204, and what it does if it is something else:** YOUR ANSWER HERE
+- **Why the page checks the status code 204, and what it does if it is something else:** The page checks for status code 204 because it means the server successfully processed the delete request. If the response is 204, the sensor is removed from the browser's list. If it receives any other status code, it displays an error message and keeps the sensor in the list.
 
 ### 5.4 Mark (still only in the browser)
 
-- **What happens to a mark after I reload, and why:** YOUR ANSWER HERE
-- **Where this limitation appears in my README, and what the fix would be:** YOUR ANSWER HERE
+- **What happens to a mark after I reload, and why:** The mark resets after I reload the page because the mark is only changed in the browser. It is not saved to PostgreSQL.
+
+- **Where this limitation appears in my README, and what the fix would be:** It should be listed under Known Limitations or Future Work in my README. The fix would be to add a PATCH /sensors/:id route that updates needs_maintenance in PostgreSQL, then update the browser code to send a PATCH request.
 
 ### 5.5 Trace one click through every layer
 
@@ -1055,20 +1155,20 @@ YOUR ANSWER HERE
 
 | Step | What happens | Built in | Where in my project |
 |---|---|---|---|
-| 1 | The submit event fires and `preventDefault()` stops the reload | 5.3 | |
-| 2 | The values are read and checked in the browser | 5.1, 5.2 | |
-| 3 | `fetch` sends a POST request | 6.2, 10.1 | |
-| 4 | The request travels the network (method, path, headers, body) | 1.1 | |
-| 5 | Middleware runs in order: log, then `express.json()` | 8.2 | |
-| 6 | The route handler runs and the server checks the data | 8.1, 7.3 | |
-| 7 | `pool.query` runs an INSERT against PostgreSQL | 9.2 | |
-| 8 | The database makes the id and returns the row | 9.1 | |
-| 9 | Express answers 201 with the new row as JSON | 8.4 | |
-| 10 | The `fetch` Promise resolves and the body is parsed | 6.2, 6.3 | |
-| 11 | The card is built and appears, with no reload | 5.2 | |
+| 1 | The submit event fires and `preventDefault()` stops the reload | 5.3 | public/app.js — addForm submit event listener and event.preventDefault() |
+| 2 | The values are read and checked in the browser | 5.1, 5.2 | public/app.js — form values and client-side validation checks |
+| 3 | `fetch` sends a POST request | 6.2, 10.1 | public/app.js — fetch("/sensors", { method: "POST", ... }) |
+| 4 | The request travels the network (method, path, headers, body) | 1.1 | Browser Developer Tools — Network tab, POST /sensors, Request Headers and Payload |
+| 5 | Middleware runs in order: log, then `express.json()` | 8.2 | index.js — request logging middleware, express.static("public"), and express.json() |
+| 6 | The route handler runs and the server checks the data | 8.1, 7.3 | index.js — app.post("/sensors", ...); validateItem.js — server-side validation |
+| 7 | `db.query` runs an INSERT against PostgreSQL | 9.2 | index.js — db.query() INSERT statement |
+| 8 | The database makes the id and returns the row | 9.1 | database/schema.sql — id SERIAL PRIMARY KEY; index.js — SQL RETURNING |
+| 9 | Express answers 201 with the new row as JSON | 8.4 | index.js — res.status(201).json(result.rows[0]) |
+| 10 | The `fetch` Promise resolves and the body is parsed | 6.2, 6.3 | public/app.js — await fetch(...) and await response.json() |
+| 11 | The card is built and appears, with no reload | 5.2 | public/app.js — items.push(data), filterItems(...), and updateTally() |
 
 ```text
-(the terminal lines from the server for one add, in order)
+(the terminal lines from the server for one add, in order) POST /sensors
 ```
 
 ### 5.6 Pull Request

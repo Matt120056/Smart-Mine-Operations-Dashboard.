@@ -56,7 +56,7 @@ app.get("/sensors", async function (req, res) {
   }
 });
 
-// POST: Add a new sensor (temporarily in-memory)
+// POST: Add a new sensor to PostgreSQL
 
 // POST: Add a new sensor to PostgreSQL
 // POST: Add a new sensor to PostgreSQL
@@ -112,7 +112,7 @@ app.post("/sensors", async function (req, res) {
 });
 
 
-// DELETE: Remove a sensor (temporarily in-memory)
+// DELETE: Remove a sensor from PostgreSQL
 app.delete("/sensors/:id", async function (req, res) {
   const id = Number(req.params.id);
 

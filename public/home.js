@@ -1,7 +1,6 @@
 /* ==========================================================
-   Home page script (Studio Project 1, Milestone 2)
-   Shows the first three items from data.json.
-   Copying buildCard from app.js is fine for now.
+   Home page script (Studio Project 1, Final)
+   Shows the first three sensors from the Express API.
    ========================================================== */
 
 /* 1. ELEMENTS */
@@ -104,7 +103,7 @@ async function loadItems() {
   try {
     latestStatus.textContent = "Scanning sensor network...";
 
-    const response = await fetch("data.json");
+    const response = await fetch("/sensors");
 
     if (!response.ok) {
       latestStatus.textContent = "Lost contact with the sensor network (error " + response.status + "). Please try again later.";
