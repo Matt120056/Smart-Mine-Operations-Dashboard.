@@ -53,13 +53,18 @@ curl 8.7.1 (arm64-apple-darwin20.0.0) libcurl/8.7.1 OpenSSL/3.6.1 zlib/1.2.13 li
 
 | Issue | Title (as written on GitHub) | Branch | Pull Request closes it? |
 |---|---|---|---|
-| Server (Parts 2 and 3) | | `feature/server-api` | Yes |
-| Database (Part 4) | | `feature/database` | Yes |
-| Connect (Part 5) | | `feature/connect-client` | Yes |
-| Deploy (Parts 4.9 and 7) | | `feature/deploy` | Closed by me, with the live URL in a comment |
-| Docs (Part 8) | | `feature/docs-showcase` | Yes |
+| Server (Parts 2 and 3) | Create server API endpoints for retrieving and managing sensors
+ | `feature/server-api` | Yes |
+| Database (Part 4) | Save registered sensors in the database permanently
+ | `feature/database` | Yes |
+| Connect (Part 5) | Make the maintenance flag remember its state
+ | `feature/connect-client` | Yes |
+| Deploy (Parts 4.9 and 7) | Deploy the Smart Mine Dashboard with a production database on Render
+ | `feature/deploy` | Closed by me, with the live URL in a comment |
+| Docs (Part 8) | Complete project documentation and prepare the v1.0.0 release
+ | `feature/docs-showcase` | Yes |
 
-**Issue numbers:** Server #__ , Database #__ , Connect #__ , Deploy #__ , Docs #__
+**Issue numbers:** Server # 2 , Database # 1 , Connect # 3 , Deploy # 4 , Docs # 5
 
 ### 0.5 Starter files
 
