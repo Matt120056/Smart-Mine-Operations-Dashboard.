@@ -56,11 +56,106 @@ app.get("/sensors", async function (req, res) {
 });
 
 // POST: Add a new sensor (temporarily in-memory)
-app.post("/sensors", function (req, res) {
-  res.status(501).json({
-    message: "Database insert is not connected yet."
-  });
+
+// POST: Add a new sensor to PostgreSQL
+app.post("/sensors", async function (req, res) {
+  const body = req.body || {};
+
+  const sensorId = body.sensorId;
+  const type = body.type;
+  const location = body.location;
+  const reading = body.reading;
+  const description = body.description;
+
+  if (typeof sensorId !== "string" || sensorId.trim() === "") {
+    return res.status(400).json({
+      message: "Enter a sensor ID, for example GAS-011."
+    });
+  }
+
+  if (sensorId.trim().length > 10) {
+    return res.status(400).json({
+      message: "Keep the sensor ID to 10 characters or fewer."
+    });
+  }
+
+  if (typeof type !== "string" || type.trim() === "") {
+    return res.status(400).json({
+      message: "Choose what the sensor measures from the Sensor type list."
+    });
+  }
+
+  if (typeof location !== "string" || location.trim() === "") {
+    return res.status(400).json({
+      message: "Choose the zone where the sensor is installed."
+    });
+  }
+
+  if (reading === undefined || reading === null || reading === "") {
+    return res.status(400).json({
+      message: "Enter the current reading, for example 72.5."
+    });
+  }
+
+  const numericReading = Number(reading);
+
+  if (!Number.isFinite(numericReading)) {
+    return res.status(400).json({
+      message: "The reading must be a number, for example 72.5."
+    });
+  }
+
+  if (numericReading < 0 || numericReading > 1000) {
+    return res.status(400).json({
+      message: "The reading must be between 0 and 1000."
+    });
+  }
+
+  if (typeof description !== "string" || description.trim() === "") {
+    return res.status(400).json({
+      message: "Add a short field note describing where the sensor is and what it watches."
+    });
+  }
+
+  try {
+    const result = await db.query(
+      `INSERT INTO sensors
+        (sensor_id, type, location, reading, description)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING
+         id,
+         sensor_id AS "sensorId",
+         type,
+         location,
+         status,
+         reading,
+         needs_maintenance AS "needsMaintenance",
+         description`,
+      [
+        sensorId.trim(),
+        type.trim(),
+        location.trim(),
+        numericReading,
+        description.trim()
+      ]
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error("Could not add sensor:", error.message);
+
+    if (error.code === "23505") {
+      return res.status(400).json({
+        message: "That sensor ID already exists."
+      });
+    }
+
+    res.status(500).json({
+      message: "Could not add sensor. Please try again."
+    });
+  }
 });
+
 
 // DELETE: Remove a sensor (temporarily in-memory)
 app.delete("/sensors/:id", function (req, res) {
@@ -69,10 +164,21 @@ app.delete("/sensors/:id", function (req, res) {
   });
 });
 
+
 /* 6. START (the port comes from the environment, with a fallback) */
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, function () {
+const server = app.listen(PORT, function () {
   console.log("Server listening on port " + PORT);
+  console.log("Server listening status:", server.listening);
 });
+
+server.on("close", function () {
+  console.log("Express server has closed.");
+});
+
+server.on("error", function (error) {
+  console.error("Express server error:", error);
+});
+
